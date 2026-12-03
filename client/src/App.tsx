@@ -84,14 +84,6 @@ export function App() {
 
   useEffect(() => {
     void wakeBackend();
-
-    const handleVisibility = () => {
-      if (document.visibilityState === 'visible') {
-        void wakeBackend();
-      }
-    };
-    document.addEventListener('visibilitychange', handleVisibility);
-    return () => document.removeEventListener('visibilitychange', handleVisibility);
   }, []);
 
   useEffect(() => {

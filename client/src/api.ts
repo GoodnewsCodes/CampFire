@@ -54,8 +54,9 @@ export async function wakeBackend(force = false): Promise<void> {
         lastAwakeAt = Date.now();
         return;
       }
-      // Retry once after a short pause if Render was mid-boot
-      await new Promise((r) => setTimeout(r, 2000));
+      // Retry once with slight jitter if Render was mid-boot
+      const jitterMs = 1500 + Math.floor(Math.random() * 1500);
+      await new Promise((r) => setTimeout(r, jitterMs));
       if (await pingHealth()) {
         lastAwakeAt = Date.now();
       }
