@@ -18,17 +18,82 @@ async function getIdToken(): Promise<string> {
 }
 
 const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
+const WAKE_CACHE_MS = 5 * 60 * 1000;
+let wakePromise: Promise<void> | null = null;
+let lastAwakeAt = 0;
+
+async function pingHealth(): Promise<boolean> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 60_000);
+  try {
+    const res = await fetch(`${API_BASE}/api/health`, {
+      method: 'GET',
+      signal: controller.signal,
+    });
+    return res.ok;
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** Wakes a sleeping backend (e.g. Render free tier) and deduplicates concurrent pings. */
+export async function wakeBackend(force = false): Promise<void> {
+  if (!force && Date.now() - lastAwakeAt < WAKE_CACHE_MS) {
+    return;
+  }
+  if (wakePromise) {
+    return wakePromise;
+  }
+
+  wakePromise = (async () => {
+    try {
+      const ok = await pingHealth();
+      if (ok) {
+        lastAwakeAt = Date.now();
+        return;
+      }
+      // Retry once after a short pause if Render was mid-boot
+      await new Promise((r) => setTimeout(r, 2000));
+      if (await pingHealth()) {
+        lastAwakeAt = Date.now();
+      }
+    } finally {
+      wakePromise = null;
+    }
+  })();
+
+  return wakePromise;
+}
 
 async function request<T>(url: string, options?: RequestInit): Promise<T> {
   const token = await getIdToken();
-  const res = await fetch(`${API_BASE}${url}`, {
+  const init: RequestInit = {
     ...options,
     headers: {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${token}`,
       ...(options?.headers ?? {}),
     },
-  });
+  };
+
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE}${url}`, init);
+  } catch (err) {
+    await wakeBackend(true);
+    res = await fetch(`${API_BASE}${url}`, init).catch(() => {
+      throw err;
+    });
+  }
+
+  if (res.status === 502 || res.status === 503 || res.status === 504) {
+    await wakeBackend(true);
+    res = await fetch(`${API_BASE}${url}`, init);
+  }
+
+  lastAwakeAt = Date.now();
   const contentType = res.headers.get('content-type') ?? '';
   const data = contentType.includes('application/json')
     ? await res.json()

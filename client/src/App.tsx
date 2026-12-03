@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { auth, isFirebaseConfigured } from './firebase';
-import { api } from './api';
+import { api, wakeBackend } from './api';
 import { connectAuthenticatedSocket, disconnectSocket, socket } from './socket';
 import {
   GameType,
@@ -81,6 +81,18 @@ export function App() {
     fromPoints: number;
     toPoints: number;
   } | null>(null);
+
+  useEffect(() => {
+    void wakeBackend();
+
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        void wakeBackend();
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => document.removeEventListener('visibilitychange', handleVisibility);
+  }, []);
 
   useEffect(() => {
     if (!isFirebaseConfigured || !auth) {

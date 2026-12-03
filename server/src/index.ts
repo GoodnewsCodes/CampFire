@@ -70,6 +70,11 @@ app.use(
 );
 app.use(express.json());
 
+// Lightweight unauthenticated health check for waking the server (e.g. Render cold starts)
+app.get('/api/health', (_req, res) => {
+  res.json({ ok: true, status: 'awake' });
+});
+
 // Exchange verified Firebase ID token for Firestore user profile
 app.post('/api/auth/session', requireAuth, async (req: AuthenticatedRequest, res) => {
   try {
