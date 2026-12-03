@@ -443,13 +443,6 @@ export const Dashboard: React.FC<Props> = ({
             </span>
           </motion.div>
 
-          <button
-            onClick={onSignOut}
-            title="Switch Account"
-            className="p-2 rounded-full bg-zinc-800/80 border-2 border-rose-400/40 text-zinc-300 hover:text-rose-300 active:translate-y-0.5 transition cursor-pointer"
-          >
-            <LogOut className="w-4 h-4 text-rose-400" />
-          </button>
         </div>
       </header>
 
@@ -1081,12 +1074,25 @@ export const Dashboard: React.FC<Props> = ({
                   onSubmit={handleGroupAction}
                 />
               )}
+
+              {/* Account Logout */}
+              <div className="pt-2">
+                <button
+                  type="button"
+                  onClick={onSignOut}
+                  className="w-full py-3 rounded-2xl bg-rose-500/15 border-2 border-rose-400/40 text-rose-300 hover:bg-rose-500/25 active:translate-y-0.5 transition cursor-pointer flex items-center justify-center gap-2 font-display font-bold text-sm"
+                >
+                  <LogOut className="w-4 h-4" />
+                  Log Out
+                </button>
+              </div>
             </motion.div>
           )}
 
           {/* ================= FRIENDS TAB ================= */}
           {activeTab === 'friends' && (
             <FriendsTab
+              key="tab-friends"
               user={user}
               friends={friends}
               setFriends={setFriends}
@@ -1097,7 +1103,7 @@ export const Dashboard: React.FC<Props> = ({
 
           {/* ================= ACHIEVEMENTS TAB ================= */}
           {activeTab === 'achievements' && (
-            <AchievementsTab user={user} friendCount={friends.length} />
+            <AchievementsTab key="tab-achievements" user={user} friendCount={friends.length} />
           )}
         </AnimatePresence>
       </main>

@@ -5,6 +5,7 @@ import { RiddleQuestionPayload, RiddleRevealPayload, RoomPlayer } from '../types
 import { GameBackgroundParticles } from './GameIllustrations';
 import { fireRoundWinConfetti } from '../confetti';
 import { LeaveGameModal } from './LeaveGameModal';
+import { InAppKeyboard } from './InAppKeyboard';
 
 interface Props {
   riddle: RiddleQuestionPayload;
@@ -13,6 +14,7 @@ interface Props {
   currentUserId: string;
   solvedLog: Array<{ nickname: string; cluesRevealed: number; points: number }>;
   onGuess: (guess: string, cb: (res: { correct: boolean; points?: number }) => void) => void;
+  onNextClue?: () => void;
   onSkip?: () => void;
   onLeave: () => void;
 }
@@ -26,6 +28,7 @@ export const RiddleGame: React.FC<Props> = ({
   currentUserId,
   solvedLog,
   onGuess,
+  onNextClue,
   onSkip,
   onLeave,
 }) => {
@@ -34,6 +37,7 @@ export const RiddleGame: React.FC<Props> = ({
   const [solvedPoints, setSolvedPoints] = useState<number | null>(null);
   const [timeLeftMs, setTimeLeftMs] = useState(riddle.durationMs);
   const [showLeaveModal, setShowLeaveModal] = useState(false);
+  const [keyboardCollapsed, setKeyboardCollapsed] = useState(false);
 
   const me = players.find((p) => p.userId === currentUserId);
 
@@ -54,8 +58,7 @@ export const RiddleGame: React.FC<Props> = ({
     return () => clearInterval(interval);
   }, [riddle.round, riddle.durationMs]);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const submitGuess = () => {
     if (!guess.trim() || solvedPoints !== null || reveal) return;
     onGuess(guess.trim(), (res) => {
       if (res.correct) {
@@ -69,6 +72,13 @@ export const RiddleGame: React.FC<Props> = ({
     });
   };
 
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    submitGuess();
+  };
+
+  const canType = !reveal && solvedPoints === null;
+
   const currentPointValue = CLUE_POINTS[riddle.cluesRevealed - 1] ?? 250;
   const hasTimer = riddle.durationMs > 0;
   const progressPct = hasTimer
@@ -77,9 +87,14 @@ export const RiddleGame: React.FC<Props> = ({
   const secondsLeft = Math.ceil(timeLeftMs / 1000);
   const isSolo = players.length <= 1;
   const isEndless = riddle.totalRounds === 0;
+  const hasMoreClues = riddle.cluesRevealed < (riddle.totalClues ?? 4);
 
   return (
-    <div className="relative min-h-screen w-full max-w-xl mx-auto px-4 py-5 space-y-4 text-white select-none">
+    <div
+      className={`relative min-h-screen w-full max-w-xl mx-auto px-4 py-5 space-y-4 text-white select-none ${
+        canType && !keyboardCollapsed ? 'pb-64' : ''
+      }`}
+    >
       <GameBackgroundParticles />
       <LeaveGameModal
         isOpen={showLeaveModal}
@@ -193,11 +208,13 @@ export const RiddleGame: React.FC<Props> = ({
               <div className="flex gap-2.5">
                 <input
                   type="text"
-                  autoFocus
+                  readOnly
+                  inputMode="none"
+                  onClick={() => keyboardCollapsed && setKeyboardCollapsed(false)}
                   placeholder="Type your answer (e.g. David, Moses)..."
                   value={guess}
                   onChange={(e) => setGuess(e.target.value)}
-                  className="min-w-0 flex-1 px-4 py-3 rounded-2xl bg-zinc-950/80 border-2 border-white/15 text-white font-bold placeholder:text-zinc-400 focus:outline-none focus:border-orange-400"
+                  className="min-w-0 flex-1 px-4 py-3 rounded-2xl bg-zinc-950/80 border-2 border-white/15 text-white font-bold placeholder:text-zinc-400 focus:outline-none focus:border-orange-400 cursor-pointer"
                 />
                 <button
                   type="submit"
@@ -208,20 +225,34 @@ export const RiddleGame: React.FC<Props> = ({
                   Guess
                 </button>
               </div>
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
                 {feedback ? (
                   <p className="text-sm text-rose-300 font-semibold px-1">{feedback}</p>
                 ) : (
                   <span />
                 )}
-                {!hasTimer && onSkip && (
-                  <button
-                    type="button"
-                    onClick={onSkip}
-                    className="text-xs font-bold text-zinc-400 hover:text-orange-300 transition cursor-pointer px-1"
-                  >
-                    Reveal Answer →
-                  </button>
+                {!hasTimer && (
+                  <div className="flex items-center gap-3 ml-auto">
+                    {hasMoreClues && onNextClue && (
+                      <button
+                        type="button"
+                        onClick={onNextClue}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-orange-400/15 border border-orange-400/40 text-xs font-extrabold text-orange-300 hover:bg-orange-400/25 transition cursor-pointer"
+                      >
+                        <Sparkles className="w-3.5 h-3.5" />
+                        Next Clue
+                      </button>
+                    )}
+                    {onSkip && (
+                      <button
+                        type="button"
+                        onClick={onSkip}
+                        className="text-xs font-bold text-zinc-400 hover:text-orange-300 transition cursor-pointer px-1"
+                      >
+                        Reveal Answer →
+                      </button>
+                    )}
+                  </div>
                 )}
               </div>
             </form>
@@ -247,6 +278,16 @@ export const RiddleGame: React.FC<Props> = ({
           <p className="text-sm text-zinc-100 max-w-xl mx-auto">{reveal.revealNote}</p>
         </motion.div>
       )}
+
+      <InAppKeyboard
+        value={guess}
+        onChange={setGuess}
+        onSubmit={submitGuess}
+        visible={canType}
+        collapsed={keyboardCollapsed}
+        onToggleCollapse={() => setKeyboardCollapsed((c) => !c)}
+        submitLabel="Guess"
+      />
     </div>
   );
 };

@@ -164,15 +164,15 @@ export const AchievementsTab: React.FC<Props> = ({ user, friendCount }) => {
     >
       {/* Header & Overall Progress */}
       <div className="pt-1 space-y-3">
-        <div className="flex items-center justify-between">
-          <div>
+        <div className="flex items-center justify-between gap-2">
+          <div className="min-w-0">
             <div className="text-[11px] font-extrabold uppercase tracking-wider text-orange-300 flex items-center gap-1">
-              <Award className="w-3.5 h-3.5" />
+              <Award className="w-3.5 h-3.5 shrink-0" />
               Hall of Milestones
             </div>
             <h1 className="font-display text-2xl font-bold text-white">Achievements</h1>
           </div>
-          <div className="px-3.5 py-1.5 rounded-2xl bg-orange-400/20 border-2 border-orange-400/40 text-orange-200 font-display font-bold text-sm">
+          <div className="px-3.5 py-1.5 rounded-2xl bg-orange-400/20 border-2 border-orange-400/40 text-orange-200 font-display font-bold text-sm shrink-0 whitespace-nowrap">
             {unlockedCount} / {achievements.length}
           </div>
         </div>
@@ -184,10 +184,10 @@ export const AchievementsTab: React.FC<Props> = ({ user, friendCount }) => {
           </div>
           <div className="w-full h-3 rounded-full bg-zinc-950 border border-white/10 overflow-hidden">
             <motion.div
-              initial={{ width: 0 }}
-              animate={{ width: `${overallPct}%` }}
+              initial={{ scaleX: 0 }}
+              animate={{ scaleX: overallPct / 100 }}
               transition={{ duration: 0.6, ease: 'easeOut' }}
-              className="h-full bg-gradient-to-r from-orange-400 to-amber-300 rounded-full"
+              className="w-full h-full origin-left bg-gradient-to-r from-orange-400 to-amber-300 rounded-full"
             />
           </div>
         </div>
@@ -206,7 +206,7 @@ export const AchievementsTab: React.FC<Props> = ({ user, friendCount }) => {
           return (
             <div
               key={item.id}
-              className={`p-3.5 rounded-2xl border-2 transition ${unlocked
+              className={`p-3.5 rounded-2xl border-2 transition-colors ${unlocked
                 ? `bg-gradient-to-r ${item.colorClass} shadow-lg`
                 : 'bg-zinc-900/75 border-white/10 opacity-80'
                 }`}

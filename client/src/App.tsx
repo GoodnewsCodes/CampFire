@@ -29,6 +29,7 @@ import { RiddleGame } from './components/RiddleGame';
 import { TextPromptGame } from './components/TextPromptGame';
 import { SkribblGame } from './components/SkribblGame';
 import { Podium } from './components/Podium';
+import { InstallPromptModal } from './components/InstallPromptModal';
 
 export function App() {
   const [user, setUser] = useState<UserProfile | null>(null);
@@ -377,143 +378,153 @@ export function App() {
     );
   }
 
-  if (!user || !user.nickname) {
-    return <AuthOnboarding initialUser={user} onComplete={handleAuthComplete} />;
-  }
+  const renderView = () => {
+    if (!user || !user.nickname) {
+      return <AuthOnboarding initialUser={user} onComplete={handleAuthComplete} />;
+    }
 
-  if (!room) {
-    return (
-      <Dashboard
-        user={user}
-        onUserUpdate={setUser}
-        onCreateRoom={handleCreateRoom}
-        onJoinRoom={handleJoinRoom}
-        onSignOut={handleSignOut}
-        roomError={roomError}
-        celebration={dashboardCelebration}
-        onCelebrationDone={() => setDashboardCelebration(null)}
-      />
-    );
-  }
+    if (!room) {
+      return (
+        <Dashboard
+          user={user}
+          onUserUpdate={setUser}
+          onCreateRoom={handleCreateRoom}
+          onJoinRoom={handleJoinRoom}
+          onSignOut={handleSignOut}
+          roomError={roomError}
+          celebration={dashboardCelebration}
+          onCelebrationDone={() => setDashboardCelebration(null)}
+        />
+      );
+    }
 
-  if (room.phase === 'lobby') {
-    return (
-      <Lobby
-        room={room}
-        currentUserId={user.id}
-        reactions={reactions}
-        onConfigure={(gameType, roundCount) =>
-          socket.emit('room:configure', { code: room.code, gameType, roundCount })
-        }
-        onStart={() => socket.emit('game:start', { code: room.code })}
-        onLeave={handleLeaveRoom}
-        onSendReaction={(emoji) => socket.emit('room:reaction', { code: room.code, emoji })}
-      />
-    );
-  }
+    if (room.phase === 'lobby') {
+      return (
+        <Lobby
+          room={room}
+          currentUserId={user.id}
+          reactions={reactions}
+          onConfigure={(gameType, roundCount) =>
+            socket.emit('room:configure', { code: room.code, gameType, roundCount })
+          }
+          onStart={() => socket.emit('game:start', { code: room.code })}
+          onLeave={handleLeaveRoom}
+          onSendReaction={(emoji) => socket.emit('room:reaction', { code: room.code, emoji })}
+        />
+      );
+    }
 
-  if (room.phase === 'finished') {
-    return (
-      <Podium
-        players={finalPlayers.length ? finalPlayers : room.players}
-        isHost={room.hostUserId === user.id}
-        currentUserId={user.id}
-        updatedStreak={updatedStreak}
-        onPlayAgain={() => socket.emit('game:return_lobby', { code: room.code })}
-        onExit={handleLeaveRoom}
-      />
-    );
-  }
+    if (room.phase === 'finished') {
+      return (
+        <Podium
+          players={finalPlayers.length ? finalPlayers : room.players}
+          isHost={room.hostUserId === user.id}
+          currentUserId={user.id}
+          updatedStreak={updatedStreak}
+          onPlayAgain={() => socket.emit('game:return_lobby', { code: room.code })}
+          onExit={handleLeaveRoom}
+        />
+      );
+    }
 
-  if (room.gameType === 'trivia' && triviaQ) {
-    return (
-      <TriviaGame
-        question={triviaQ}
-        reveal={triviaReveal}
-        players={room.players}
-        currentUserId={user.id}
-        onAnswer={(optionIndex) =>
-          socket.emit('game:trivia_answer', { code: room.code, optionIndex })
-        }
-        onUsePowerUp={(powerUp: PowerUpType, cb) =>
-          socket.emit('game:use_powerup', { code: room.code, powerUp }, cb)
-        }
-        onLeave={handleLeaveRoom}
-      />
-    );
-  }
+    if (room.gameType === 'trivia' && triviaQ) {
+      return (
+        <TriviaGame
+          question={triviaQ}
+          reveal={triviaReveal}
+          players={room.players}
+          currentUserId={user.id}
+          onAnswer={(optionIndex) =>
+            socket.emit('game:trivia_answer', { code: room.code, optionIndex })
+          }
+          onUsePowerUp={(powerUp: PowerUpType, cb) =>
+            socket.emit('game:use_powerup', { code: room.code, powerUp }, cb)
+          }
+          onLeave={handleLeaveRoom}
+        />
+      );
+    }
 
-  if (room.gameType === 'riddles' && riddleQ) {
-    return (
-      <RiddleGame
-        riddle={riddleQ}
-        reveal={riddleReveal}
-        players={room.players}
-        currentUserId={user.id}
-        solvedLog={riddleSolvedLog}
-        onGuess={(guess, cb) =>
-          socket.emit('game:riddle_guess', { code: room.code, guess }, cb)
-        }
-        onSkip={() => socket.emit('game:riddle_skip', { code: room.code })}
-        onLeave={handleLeaveRoom}
-      />
-    );
-  }
+    if (room.gameType === 'riddles' && riddleQ) {
+      return (
+        <RiddleGame
+          riddle={riddleQ}
+          reveal={riddleReveal}
+          players={room.players}
+          currentUserId={user.id}
+          solvedLog={riddleSolvedLog}
+          onGuess={(guess, cb) =>
+            socket.emit('game:riddle_guess', { code: room.code, guess }, cb)
+          }
+          onNextClue={() => socket.emit('game:riddle_next_clue', { code: room.code })}
+          onSkip={() => socket.emit('game:riddle_skip', { code: room.code })}
+          onLeave={handleLeaveRoom}
+        />
+      );
+    }
 
-  if ((room.gameType === 'who_said_it' || room.gameType === 'emoji_pictionary') && promptQ) {
-    return (
-      <TextPromptGame
-        prompt={promptQ}
-        reveal={promptReveal}
-        players={room.players}
-        currentUserId={user.id}
-        solvedLog={promptSolvedLog}
-        onGuess={(guess, cb) =>
-          socket.emit('game:prompt_guess', { code: room.code, guess }, cb)
-        }
-        onLeave={handleLeaveRoom}
-      />
-    );
-  }
+    if ((room.gameType === 'who_said_it' || room.gameType === 'emoji_pictionary') && promptQ) {
+      return (
+        <TextPromptGame
+          prompt={promptQ}
+          reveal={promptReveal}
+          players={room.players}
+          currentUserId={user.id}
+          solvedLog={promptSolvedLog}
+          onGuess={(guess, cb) =>
+            socket.emit('game:prompt_guess', { code: room.code, guess }, cb)
+          }
+          onLeave={handleLeaveRoom}
+        />
+      );
+    }
 
-  if (room.gameType === 'skribbl' && skribblState) {
+    if (room.gameType === 'skribbl' && skribblState) {
+      return (
+        <SkribblGame
+          state={skribblState}
+          wordChoices={skribblChoices}
+          secretWord={skribblSecretWord}
+          strokes={skribblStrokes}
+          chat={skribblChat}
+          reveal={skribblReveal}
+          players={room.players}
+          currentUserId={user.id}
+          onPickWord={(wordIndex) =>
+            socket.emit('game:skribbl_pick', { code: room.code, wordIndex })
+          }
+          onDrawStroke={(stroke) => {
+            setSkribblStrokes((prev) => [...prev, stroke]);
+            socket.emit('game:skribbl_draw', { code: room.code, stroke });
+          }}
+          onClearCanvas={() => {
+            setSkribblStrokes([]);
+            socket.emit('game:skribbl_clear', { code: room.code });
+          }}
+          onUndoStroke={(strokeId) => {
+            setSkribblStrokes((prev) => prev.filter((s) => s.strokeId !== strokeId));
+            socket.emit('game:skribbl_undo', { code: room.code, strokeId });
+          }}
+          onSendGuess={(guess) =>
+            socket.emit('game:skribbl_guess', { code: room.code, guess })
+          }
+          onLeave={handleLeaveRoom}
+        />
+      );
+    }
+
     return (
-      <SkribblGame
-        state={skribblState}
-        wordChoices={skribblChoices}
-        secretWord={skribblSecretWord}
-        strokes={skribblStrokes}
-        chat={skribblChat}
-        reveal={skribblReveal}
-        players={room.players}
-        currentUserId={user.id}
-        onPickWord={(wordIndex) =>
-          socket.emit('game:skribbl_pick', { code: room.code, wordIndex })
-        }
-        onDrawStroke={(stroke) => {
-          setSkribblStrokes((prev) => [...prev, stroke]);
-          socket.emit('game:skribbl_draw', { code: room.code, stroke });
-        }}
-        onClearCanvas={() => {
-          setSkribblStrokes([]);
-          socket.emit('game:skribbl_clear', { code: room.code });
-        }}
-        onUndoStroke={(strokeId) => {
-          setSkribblStrokes((prev) => prev.filter((s) => s.strokeId !== strokeId));
-          socket.emit('game:skribbl_undo', { code: room.code, strokeId });
-        }}
-        onSendGuess={(guess) =>
-          socket.emit('game:skribbl_guess', { code: room.code, guess })
-        }
-        onLeave={handleLeaveRoom}
-      />
+      <div className="min-h-screen flex items-center justify-center text-orange-300 font-display text-2xl">
+        Starting round...
+      </div>
     );
-  }
+  };
 
   return (
-    <div className="min-h-screen flex items-center justify-center text-orange-300 font-display text-2xl">
-      Starting round...
-    </div>
+    <>
+      {renderView()}
+      <InstallPromptModal />
+    </>
   );
 }
 

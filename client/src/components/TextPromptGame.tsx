@@ -5,6 +5,7 @@ import { PromptQuestionPayload, PromptRevealPayload, RoomPlayer } from '../types
 import { GameBackgroundParticles } from './GameIllustrations';
 import { fireRoundWinConfetti } from '../confetti';
 import { LeaveGameModal } from './LeaveGameModal';
+import { InAppKeyboard } from './InAppKeyboard';
 
 interface Props {
   prompt: PromptQuestionPayload;
@@ -30,6 +31,7 @@ export const TextPromptGame: React.FC<Props> = ({
   const [solvedPoints, setSolvedPoints] = useState<number | null>(null);
   const [timeLeftMs, setTimeLeftMs] = useState(prompt.durationMs);
   const [showLeaveModal, setShowLeaveModal] = useState(false);
+  const [keyboardCollapsed, setKeyboardCollapsed] = useState(false);
 
   const me = players.find((p) => p.userId === currentUserId);
   const isEmoji = prompt.gameType === 'emoji_pictionary';
@@ -49,8 +51,7 @@ export const TextPromptGame: React.FC<Props> = ({
     return () => clearInterval(interval);
   }, [prompt.round, prompt.durationMs]);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const submitGuess = () => {
     if (!guess.trim() || solvedPoints !== null || reveal) return;
     onGuess(guess.trim(), (res) => {
       if (res.correct) {
@@ -64,12 +65,23 @@ export const TextPromptGame: React.FC<Props> = ({
     });
   };
 
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    submitGuess();
+  };
+
+  const canType = !reveal && solvedPoints === null;
+
   const progressPct = Math.max(0, Math.min(100, (timeLeftMs / prompt.durationMs) * 100));
   const secondsLeft = Math.ceil(timeLeftMs / 1000);
   const isSolo = players.length <= 1;
 
   return (
-    <div className="relative min-h-screen w-full max-w-xl mx-auto px-4 py-5 space-y-4 text-white select-none">
+    <div
+      className={`relative min-h-screen w-full max-w-xl mx-auto px-4 py-5 space-y-4 text-white select-none ${
+        canType && !keyboardCollapsed ? 'pb-64' : ''
+      }`}
+    >
       <GameBackgroundParticles />
       <LeaveGameModal
         isOpen={showLeaveModal}
@@ -198,11 +210,13 @@ export const TextPromptGame: React.FC<Props> = ({
             <div className="flex gap-2.5 p-2 rounded-2xl bg-zinc-900/90 border-2 border-white/15 border-b-4 border-b-zinc-950 shadow-lg">
               <input
                 type="text"
+                readOnly
+                inputMode="none"
+                onClick={() => keyboardCollapsed && setKeyboardCollapsed(false)}
                 value={guess}
                 onChange={(e) => setGuess(e.target.value)}
                 placeholder="Type your answer..."
-                autoFocus
-                className="min-w-0 flex-1 rounded-xl bg-zinc-950/80 border border-white/10 px-4 py-3 text-white text-base font-semibold placeholder:text-zinc-400 focus:outline-none focus:border-orange-400"
+                className="min-w-0 flex-1 rounded-xl bg-zinc-950/80 border border-white/10 px-4 py-3 text-white text-base font-semibold placeholder:text-zinc-400 focus:outline-none focus:border-orange-400 cursor-pointer"
               />
               <button
                 type="submit"
@@ -235,6 +249,16 @@ export const TextPromptGame: React.FC<Props> = ({
           )}
         </motion.div>
       )}
+
+      <InAppKeyboard
+        value={guess}
+        onChange={setGuess}
+        onSubmit={submitGuess}
+        visible={canType}
+        collapsed={keyboardCollapsed}
+        onToggleCollapse={() => setKeyboardCollapsed((c) => !c)}
+        submitLabel="Guess"
+      />
     </div>
   );
 };

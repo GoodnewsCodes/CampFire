@@ -117,6 +117,7 @@ export interface RiddleQuestionPayload {
   category: string;
   clues: string[];
   cluesRevealed: number;
+  totalClues?: number;
   durationMs: number;
 }
 

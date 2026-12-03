@@ -22,6 +22,7 @@ import {
 import { GameBackgroundParticles } from './GameIllustrations';
 import { fireRoundWinConfetti } from '../confetti';
 import { LeaveGameModal } from './LeaveGameModal';
+import { InAppKeyboard } from './InAppKeyboard';
 
 interface Props {
   state: SkribblStatePayload;
@@ -84,6 +85,7 @@ export const SkribblGame: React.FC<Props> = ({
   const [guess, setGuess] = useState('');
   const [timeLeftMs, setTimeLeftMs] = useState(state.durationMs);
   const [showLeaveModal, setShowLeaveModal] = useState(false);
+  const [keyboardCollapsed, setKeyboardCollapsed] = useState(false);
 
   const isDrawer = state.drawerId === currentUserId;
   const me = players.find((p) => p.userId === currentUserId);
@@ -202,18 +204,28 @@ export const SkribblGame: React.FC<Props> = ({
     if (lastId) onUndoStroke(lastId);
   };
 
-  const handleGuessSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const submitGuess = () => {
     if (!guess.trim() || isDrawer || alreadyGuessed || state.phase !== 'drawing' || reveal) return;
     onSendGuess(guess.trim());
     setGuess('');
   };
 
+  const handleGuessSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    submitGuess();
+  };
+
+  const canType = !isDrawer && !alreadyGuessed && state.phase === 'drawing' && !reveal;
+
   const progressPct = Math.max(0, Math.min(100, (timeLeftMs / state.durationMs) * 100));
   const secondsLeft = Math.ceil(timeLeftMs / 1000);
 
   return (
-    <div className="relative max-w-5xl mx-auto px-4 py-5 space-y-4">
+    <div
+      className={`relative max-w-5xl mx-auto px-4 py-5 space-y-4 ${
+        canType && !keyboardCollapsed ? 'pb-64' : ''
+      }`}
+    >
       <GameBackgroundParticles />
       <LeaveGameModal
         isOpen={showLeaveModal}
@@ -505,6 +517,9 @@ export const SkribblGame: React.FC<Props> = ({
           <form onSubmit={handleGuessSubmit} className="p-2.5 border-t border-zinc-700/60 flex gap-2">
             <input
               type="text"
+              readOnly
+              inputMode="none"
+              onClick={() => canType && keyboardCollapsed && setKeyboardCollapsed(false)}
               value={guess}
               onChange={(e) => setGuess(e.target.value)}
               disabled={isDrawer || alreadyGuessed || state.phase !== 'drawing' || Boolean(reveal)}
@@ -515,7 +530,7 @@ export const SkribblGame: React.FC<Props> = ({
                     ? 'You guessed it!'
                     : 'Type your guess...'
               }
-              className="flex-1 min-w-0 rounded-xl bg-zinc-900 border border-zinc-600/50 px-3 py-2 text-sm text-white placeholder:text-zinc-400 focus:outline-none focus:border-orange-400 disabled:opacity-50"
+              className="flex-1 min-w-0 rounded-xl bg-zinc-900 border border-zinc-600/50 px-3 py-2 text-sm text-white placeholder:text-zinc-400 focus:outline-none focus:border-orange-400 disabled:opacity-50 cursor-pointer"
             />
             <button
               type="submit"
@@ -533,6 +548,16 @@ export const SkribblGame: React.FC<Props> = ({
           </form>
         </div>
       </div>
+
+      <InAppKeyboard
+        value={guess}
+        onChange={setGuess}
+        onSubmit={submitGuess}
+        visible={canType}
+        collapsed={keyboardCollapsed}
+        onToggleCollapse={() => setKeyboardCollapsed((c) => !c)}
+        submitLabel="Send"
+      />
     </div>
   );
 };

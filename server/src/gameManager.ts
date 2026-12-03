@@ -176,6 +176,17 @@ function clearRoomTimers(room: RoomState) {
   }
 }
 
+function revealNextRiddleClue(io: Server, room: RoomState): boolean {
+  const r = getRiddleQ(room);
+  if (room.cluesRevealed >= r.clues.length) return false;
+  room.cluesRevealed += 1;
+  io.to(room.code).emit('game:riddle_clue', {
+    clues: r.clues.slice(0, room.cluesRevealed),
+    cluesRevealed: room.cluesRevealed,
+  });
+  return true;
+}
+
 function maskSkribblWord(word: string, revealedIndices: Set<number>): string {
   return word
     .split('')
@@ -282,22 +293,15 @@ export function registerGameHandlers(io: Server) {
         category: r.category,
         clues: [r.clues[0]],
         cluesRevealed: 1,
+        totalClues: r.clues.length,
         durationMs: room.roundDurationMs,
       });
 
-      if (r.clues.length > 1) {
-        const clueIntervalMs = isSoloEndless
-          ? 6000
-          : Math.floor(room.roundDurationMs / r.clues.length);
+      if (!isSoloEndless && r.clues.length > 1) {
+        const clueIntervalMs = Math.floor(room.roundDurationMs / r.clues.length);
         room.clueTimer = setInterval(() => {
           if (room.phase !== 'playing') return;
-          if (room.cluesRevealed < r.clues.length) {
-            room.cluesRevealed += 1;
-            io.to(room.code).emit('game:riddle_clue', {
-              clues: r.clues.slice(0, room.cluesRevealed),
-              cluesRevealed: room.cluesRevealed,
-            });
-          } else if (room.clueTimer) {
+          if (!revealNextRiddleClue(io, room) && room.clueTimer) {
             clearInterval(room.clueTimer);
             room.clueTimer = undefined;
           }
@@ -909,6 +913,9 @@ export function registerGameHandlers(io: Server) {
         const isCorrect = r.aliases.some((a) => normalizeGuess(a) === normalized);
 
         if (!isCorrect) {
+          if (room.isEndless) {
+            revealNextRiddleClue(io, room);
+          }
           ack?.({ correct: false });
           return;
         }
@@ -944,6 +951,15 @@ export function registerGameHandlers(io: Server) {
       }
     );
 
+    socket.on('game:riddle_next_clue', (payload: { code: string }) => {
+      const room = rooms.get(payload.code);
+      if (!room || room.phase !== 'playing' || room.gameType !== 'riddles' || !room.isEndless) {
+        return;
+      }
+      if (room.hostUserId !== socket.data.userId) return;
+      revealNextRiddleClue(io, room);
+    });
+
     socket.on('game:riddle_skip', (payload: { code: string }) => {
       const room = rooms.get(payload.code);
       if (!room || room.phase !== 'playing' || room.gameType !== 'riddles' || !room.isEndless) {
@@ -978,6 +994,9 @@ export function registerGameHandlers(io: Server) {
         const isCorrect = currentItem.aliases.some((a) => normalizeGuess(a) === normalized);
 
         if (!isCorrect) {
+          if (room.isEndless) {
+            revealNextRiddleClue(io, room);
+          }
           ack?.({ correct: false });
           return;
         }
@@ -1013,15 +1032,6 @@ export function registerGameHandlers(io: Server) {
         }
       }
     );
-
-    socket.on('game:riddle_skip', (payload: { code: string }) => {
-      const room = rooms.get(payload.code);
-      if (!room || room.phase !== 'playing' || room.gameType !== 'riddles' || !room.isEndless) {
-        return;
-      }
-      if (room.hostUserId !== socket.data.userId) return;
-      revealRound(room);
-    });
 
     socket.on('game:skribbl_pick', (payload: { code: string; wordIndex: number }) => {
       const room = rooms.get(payload.code);
