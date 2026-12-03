@@ -23,6 +23,7 @@ import {
   UserProfile,
 } from '../types';
 import { PlayerAvatar } from './PlayerAvatar';
+import { BLITZ_POOL, BlitzQuestion, WORD_DUEL_WORDS } from '../data/challengeQuestions';
 
 interface Props {
   user: UserProfile;
@@ -32,64 +33,46 @@ interface Props {
   setChallenges: React.Dispatch<React.SetStateAction<FriendChallenge[]>>;
 }
 
-interface BlitzQuestion {
-  q: string;
-  options: [string, string, string, string];
-  correct: number;
+function pickUnseenChallengeItems<T>(
+  storageKey: string,
+  pool: T[],
+  getId: (item: T) => string,
+  count: number
+): T[] {
+  let seen = new Set<string>();
+  try {
+    const raw = localStorage.getItem(storageKey);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) seen = new Set(parsed.map(String));
+    }
+  } catch {
+    // ignore storage errors
+  }
+
+  let available = pool.filter((item) => !seen.has(getId(item)));
+  if (available.length < count) {
+    // Reset cycle only after exhausting the pool
+    seen.clear();
+    available = [...pool];
+  }
+
+  for (let i = available.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [available[i], available[j]] = [available[j], available[i]];
+  }
+
+  const picked = available.slice(0, Math.min(count, available.length));
+  for (const item of picked) {
+    seen.add(getId(item));
+  }
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(Array.from(seen)));
+  } catch {
+    // ignore storage errors
+  }
+  return picked;
 }
-
-const BLITZ_POOL: BlitzQuestion[] = [
-  {
-    q: 'Who built the ark before the great flood?',
-    options: ['Moses', 'Noah', 'Abraham', 'David'],
-    correct: 1,
-  },
-  {
-    q: 'How many days and nights did Jesus fast in the wilderness?',
-    options: ['7', '12', '40', '70'],
-    correct: 2,
-  },
-  {
-    q: 'Which prophet was swallowed by a great fish?',
-    options: ['Elijah', 'Jonah', 'Isaiah', 'Daniel'],
-    correct: 1,
-  },
-  {
-    q: 'Who defeated Goliath with a sling and a stone?',
-    options: ['Jonathan', 'Saul', 'Samson', 'David'],
-    correct: 3,
-  },
-  {
-    q: 'Where was Jesus born?',
-    options: ['Nazareth', 'Jerusalem', 'Bethlehem', 'Capernaum'],
-    correct: 2,
-  },
-  {
-    q: 'Who parted the Red Sea by stretching out his staff?',
-    options: ['Joshua', 'Moses', 'Aaron', 'Elijah'],
-    correct: 1,
-  },
-  {
-    q: 'Which disciple walked on water toward Jesus?',
-    options: ['John', 'Andrew', 'Peter', 'Thomas'],
-    correct: 2,
-  },
-  {
-    q: 'Who interpreted Pharaoh’s dreams in Egypt?',
-    options: ['Joseph', 'Daniel', 'Samuel', 'Jacob'],
-    correct: 0,
-  },
-];
-
-const WORD_DUEL_WORDS = [
-  { word: 'BETHLEHEM', hint: 'Town where Jesus was born' },
-  { word: 'GOLIATH', hint: 'Giant defeated by David' },
-  { word: 'NAZARETH', hint: 'Hometown of Jesus' },
-  { word: 'DAMASCUS', hint: 'Road where Paul saw a bright light' },
-  { word: 'SOLOMON', hint: 'Wisest king of Israel' },
-  { word: 'GALILEE', hint: 'Sea where Jesus calmed the storm' },
-  { word: 'SHEPHERD', hint: 'The Lord is my ___ (Psalm 23)' },
-];
 
 function checkTicTacToeWinner(board: (string | null)[]): 'X' | 'O' | 'draw' | null {
   const lines = [
@@ -193,7 +176,12 @@ export const FriendsTab: React.FC<Props> = ({
       setChallenges((prev) => [challenge, ...prev.filter((c) => c.id !== challenge.id)]);
       setActiveChallengeId(challenge.id);
     } else if (gameType === 'trivia_blitz') {
-      const questions = [...BLITZ_POOL].sort(() => Math.random() - 0.5).slice(0, 3);
+      const questions = pickUnseenChallengeItems(
+        `tt_seen_blitz_${user.id}`,
+        BLITZ_POOL,
+        (q) => q.id,
+        3
+      );
       const { challenge } = await api.createChallenge({
         toUserId: friend.id,
         gameType: 'trivia_blitz',
@@ -208,7 +196,12 @@ export const FriendsTab: React.FC<Props> = ({
       setChallenges((prev) => [challenge, ...prev.filter((c) => c.id !== challenge.id)]);
       setActiveChallengeId(challenge.id);
     } else {
-      const pick = WORD_DUEL_WORDS[Math.floor(Math.random() * WORD_DUEL_WORDS.length)];
+      const [pick] = pickUnseenChallengeItems(
+        `tt_seen_word_duel_${user.id}`,
+        WORD_DUEL_WORDS,
+        (w) => w.id,
+        1
+      );
       const { challenge } = await api.createChallenge({
         toUserId: friend.id,
         gameType: 'word_duel',

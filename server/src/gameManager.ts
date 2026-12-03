@@ -1,15 +1,26 @@
 import { Server, Socket } from 'socket.io';
-import { DifficultyLevel, getUserById, recordGameCompletion } from './db.js';
 import {
+  DifficultyLevel,
+  getSeenQuestionsForUsers,
+  getUserById,
+  markQuestionsSeen,
+  recordGameCompletion,
+} from './db.js';
+import {
+  EMOJI_PICTIONARY_QUESTIONS,
   EmojiPictionaryQuestion,
   pickRandomEmojiPictionary,
   pickRandomRiddles,
   pickRandomTrivia,
   pickRandomWhoSaidIt,
   pickSkribblWordChoices,
+  RIDDLE_QUESTIONS,
   RiddleQuestion,
+  SKRIBBL_WORDS,
   SkribblWord,
+  TRIVIA_QUESTIONS,
   TriviaQuestion,
+  WHO_SAID_IT_QUESTIONS,
   WhoSaidItQuestion,
 } from './data/questions.js';
 
@@ -52,6 +63,7 @@ interface SkribblRoomData {
   selectedWord: SkribblWord | null;
   revealedIndices: Set<number>;
   usedWords: Set<string>;
+  seenByPlayer: Set<string>[];
   strokes: SkribblStrokeSegment[];
   hintTimers: NodeJS.Timeout[];
 }
@@ -231,6 +243,12 @@ export function registerGameHandlers(io: Server) {
 
     if (room.gameType === 'trivia') {
       const q = getTriviaQ(room);
+      void markQuestionsSeen(
+        Array.from(room.players.keys()),
+        'trivia',
+        [q.id],
+        TRIVIA_QUESTIONS.length
+      );
       room.roundDurationMs = 15000;
       io.to(room.code).emit('game:trivia_question', {
         round: room.currentRound + 1,
@@ -246,6 +264,12 @@ export function registerGameHandlers(io: Server) {
       }, room.roundDurationMs);
     } else if (room.gameType === 'riddles') {
       const r = getRiddleQ(room);
+      void markQuestionsSeen(
+        Array.from(room.players.keys()),
+        'riddles',
+        [r.id],
+        RIDDLE_QUESTIONS.length
+      );
       const isSoloEndless = Boolean(room.isEndless);
       room.roundDurationMs = isSoloEndless
         ? 0
@@ -287,6 +311,12 @@ export function registerGameHandlers(io: Server) {
       }
     } else if (room.gameType === 'who_said_it') {
       const q = getWhoSaidItQ(room);
+      void markQuestionsSeen(
+        Array.from(room.players.keys()),
+        'who_said_it',
+        [q.id],
+        WHO_SAID_IT_QUESTIONS.length
+      );
       room.roundDurationMs = 18000;
       io.to(room.code).emit('game:prompt_question', {
         round: room.currentRound + 1,
@@ -303,6 +333,12 @@ export function registerGameHandlers(io: Server) {
       }, room.roundDurationMs);
     } else if (room.gameType === 'emoji_pictionary') {
       const q = getEmojiQ(room);
+      void markQuestionsSeen(
+        Array.from(room.players.keys()),
+        'emoji_pictionary',
+        [q.id],
+        EMOJI_PICTIONARY_QUESTIONS.length
+      );
       room.roundDurationMs = 20000;
       io.to(room.code).emit('game:prompt_question', {
         round: room.currentRound + 1,
@@ -324,7 +360,11 @@ export function registerGameHandlers(io: Server) {
       const drawer = room.players.get(drawerId);
       if (!drawer) return;
 
-      const choices = pickSkribblWordChoices(room.skribbl.usedWords, 3);
+      const choices = pickSkribblWordChoices(
+        room.skribbl.usedWords,
+        3,
+        room.skribbl.seenByPlayer
+      );
       room.skribbl.currentDrawerId = drawerId;
       room.skribbl.wordChoices = choices;
       room.skribbl.selectedWord = null;
@@ -359,6 +399,15 @@ export function registerGameHandlers(io: Server) {
 
     room.skribbl.selectedWord = word;
     room.skribbl.usedWords.add(word.word);
+    for (const set of room.skribbl.seenByPlayer) {
+      set.add(word.word);
+    }
+    void markQuestionsSeen(
+      Array.from(room.players.keys()),
+      'skribbl',
+      [word.word],
+      SKRIBBL_WORDS.length
+    );
     room.skribbl.revealedIndices = new Set();
     room.roundStartTime = Date.now();
     room.roundDurationMs = 60000;
@@ -464,7 +513,7 @@ export function registerGameHandlers(io: Server) {
       });
     }
 
-    room.timer = setTimeout(() => {
+    room.timer = setTimeout(async () => {
       if (room.isEndless) {
         room.currentRound += 1;
         const deckLen =
@@ -476,10 +525,15 @@ export function registerGameHandlers(io: Server) {
                 ? room.whoSaidItQuestions.length
                 : room.emojiQuestions.length;
         if (deckLen > 0 && room.currentRound % deckLen === 0) {
-          if (room.gameType === 'trivia') room.triviaQuestions = pickRandomTrivia(999);
-          else if (room.gameType === 'riddles') room.riddleQuestions = pickRandomRiddles(999);
-          else if (room.gameType === 'who_said_it') room.whoSaidItQuestions = pickRandomWhoSaidIt(999);
-          else if (room.gameType === 'emoji_pictionary') room.emojiQuestions = pickRandomEmojiPictionary(999);
+          const seenMap = await getSeenQuestionsForUsers(
+            Array.from(room.players.keys()),
+            room.gameType
+          );
+          const seenSets = Array.from(seenMap.values());
+          if (room.gameType === 'trivia') room.triviaQuestions = pickRandomTrivia(999, seenSets);
+          else if (room.gameType === 'riddles') room.riddleQuestions = pickRandomRiddles(999, seenSets);
+          else if (room.gameType === 'who_said_it') room.whoSaidItQuestions = pickRandomWhoSaidIt(999, seenSets);
+          else if (room.gameType === 'emoji_pictionary') room.emojiQuestions = pickRandomEmojiPictionary(999, seenSets);
         }
         startRound(room);
       } else if (room.currentRound + 1 < room.roundCount) {
@@ -516,7 +570,7 @@ export function registerGameHandlers(io: Server) {
     });
   }
 
-  function initializeRoomMatch(room: RoomState) {
+  async function initializeRoomMatch(room: RoomState) {
     for (const p of room.players.values()) {
       p.score = 0;
       p.inGameStreak = 0;
@@ -524,19 +578,23 @@ export function registerGameHandlers(io: Server) {
       p.powerUps = { fifty_fifty: true, double_points: true, time_freeze: true };
     }
 
+    const playerIds = Array.from(room.players.keys());
+    const seenMap = await getSeenQuestionsForUsers(playerIds, room.gameType);
+    const seenSets = Array.from(seenMap.values());
+
     room.currentRound = 0;
     const pickCount = room.isEndless ? 999 : room.roundCount;
     if (room.gameType === 'trivia') {
-      room.triviaQuestions = pickRandomTrivia(pickCount);
+      room.triviaQuestions = pickRandomTrivia(pickCount, seenSets);
       room.roundCount = room.isEndless ? 0 : room.triviaQuestions.length;
     } else if (room.gameType === 'riddles') {
-      room.riddleQuestions = pickRandomRiddles(pickCount);
+      room.riddleQuestions = pickRandomRiddles(pickCount, seenSets);
       room.roundCount = room.isEndless ? 0 : room.riddleQuestions.length;
     } else if (room.gameType === 'who_said_it') {
-      room.whoSaidItQuestions = pickRandomWhoSaidIt(pickCount);
+      room.whoSaidItQuestions = pickRandomWhoSaidIt(pickCount, seenSets);
       room.roundCount = room.isEndless ? 0 : room.whoSaidItQuestions.length;
     } else if (room.gameType === 'emoji_pictionary') {
-      room.emojiQuestions = pickRandomEmojiPictionary(pickCount);
+      room.emojiQuestions = pickRandomEmojiPictionary(pickCount, seenSets);
       room.roundCount = room.isEndless ? 0 : room.emojiQuestions.length;
     } else {
       room.skribbl = {
@@ -546,6 +604,7 @@ export function registerGameHandlers(io: Server) {
         selectedWord: null,
         revealedIndices: new Set(),
         usedWords: new Set(),
+        seenByPlayer: seenSets,
         strokes: [],
         hintTimers: [],
       };
@@ -653,7 +712,7 @@ export function registerGameHandlers(io: Server) {
         socket.data.roomCode = code;
 
         if (payload.solo && room.gameType !== 'skribbl') {
-          initializeRoomMatch(room);
+          await initializeRoomMatch(room);
           startRound(room);
         } else {
           emitRoomState(io, room);
@@ -737,11 +796,11 @@ export function registerGameHandlers(io: Server) {
       });
     });
 
-    socket.on('game:start', (payload: { code: string }) => {
+    socket.on('game:start', async (payload: { code: string }) => {
       const room = rooms.get(payload.code);
       if (!room || room.hostUserId !== socket.data.userId) return;
 
-      initializeRoomMatch(room);
+      await initializeRoomMatch(room);
       startRound(room);
     });
 

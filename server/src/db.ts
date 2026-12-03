@@ -2,6 +2,12 @@ import crypto from 'node:crypto';
 import { firestore } from './firebaseAdmin.js';
 
 export type DifficultyLevel = 'easy' | 'medium' | 'hard';
+export type SeenQuestionGameKey =
+  | 'trivia'
+  | 'riddles'
+  | 'who_said_it'
+  | 'emoji_pictionary'
+  | 'skribbl';
 
 export interface UserProfile {
   id: string; // Firebase Auth UID
@@ -13,6 +19,7 @@ export interface UserProfile {
   groupId: string | null;
   difficulty?: DifficultyLevel;
   friendIds?: string[];
+  seenQuestions?: Partial<Record<SeenQuestionGameKey, string[]>>;
   currentStreak: number;
   longestStreak: number;
   lastPlayedDate: string | null; // YYYY-MM-DD (UTC)
@@ -360,6 +367,68 @@ export async function recordGameCompletion(
       gamesPlayed,
     };
   });
+}
+
+export async function getSeenQuestionsForUsers(
+  userIds: string[],
+  gameType: SeenQuestionGameKey
+): Promise<Map<string, Set<string>>> {
+  const result = new Map<string, Set<string>>();
+  if (userIds.length === 0) return result;
+
+  const snaps = await Promise.all(userIds.map((uid) => usersCol().doc(uid).get()));
+  snaps.forEach((snap, idx) => {
+    const uid = userIds[idx];
+    if (!snap.exists) {
+      result.set(uid, new Set());
+      return;
+    }
+    const data = snap.data() as UserProfile;
+    const list = data.seenQuestions?.[gameType] ?? [];
+    result.set(uid, new Set(list));
+  });
+
+  return result;
+}
+
+export async function markQuestionsSeen(
+  userIds: string[],
+  gameType: SeenQuestionGameKey,
+  questionIds: string[],
+  totalPoolSize?: number
+): Promise<void> {
+  if (userIds.length === 0 || questionIds.length === 0) return;
+
+  await Promise.all(
+    userIds.map(async (uid) => {
+      const userRef = usersCol().doc(uid);
+      try {
+        await firestore.runTransaction(async (tx) => {
+          const snap = await tx.get(userRef);
+          if (!snap.exists) return;
+
+          const user = snap.data() as UserProfile;
+          const existing = user.seenQuestions?.[gameType] ?? [];
+          const merged = new Set(existing);
+          for (const id of questionIds) {
+            merged.add(id);
+          }
+
+          // Only reset the cycle once the entire pool has been exhausted
+          const nextList =
+            totalPoolSize && merged.size >= totalPoolSize
+              ? Array.from(new Set(questionIds))
+              : Array.from(merged);
+
+          tx.update(userRef, {
+            [`seenQuestions.${gameType}`]: nextList,
+          });
+        });
+      } catch (err) {
+        console.error(`Failed to mark seen questions for user ${uid}:`, err);
+      }
+    })
+  );
 }
 
 export async function addFriendByUserCode(
