@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="60%">
+      <stop offset="0%" stop-color="#0d9488"/>
+      <stop offset="55%" stop-color="#115e59"/>
+      <stop offset="100%" stop-color="#042f2e"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="45%">
+      <stop offset="0%" stop-color="#fde68a" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#fde68a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="parchment" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef3c7"/>
+      <stop offset="55%" stop-color="#fde68a"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+    <linearGradient id="parchmentRoll" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#b45309"/>
+      <stop offset="40%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#78350f"/>
+    </linearGradient>
+    <radialGradient id="seal" cx="35%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="50%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#92400e"/>
+    </radialGradient>
+    <linearGradient id="feather" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="30%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#bae6fd"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#021f1e" flood-opacity="0.65"/>
+    </filter>
+  </defs>
+
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <circle cx="256" cy="256" r="220" fill="url(#glow)"/>
+
+  <!-- Sparkles -->
+  <g fill="#fef08a" opacity="0.8">
+    <path d="M112 135 l5 12 12 5-12 5-5 12-5-12-12-5 12-5z"/>
+    <path d="M398 360 l5 12 12 5-12 5-5 12-5-12-12-5 12-5z"/>
+    <circle cx="130" cy="375" r="4"/>
+  </g>
+
+  <g filter="url(#shadow)">
+    <!-- Scroll body -->
+    <rect x="136" y="132" width="224" height="248" rx="14" fill="url(#parchment)" stroke="#fef9c3" stroke-width="3"/>
+
+    <!-- Top roll -->
+    <rect x="112" y="108" width="272" height="44" rx="22" fill="url(#parchmentRoll)" stroke="#fde68a" stroke-width="3"/>
+    <circle cx="112" cy="130" r="14" fill="#78350f" stroke="#fbbf24" stroke-width="3"/>
+    <circle cx="384" cy="130" r="14" fill="#78350f" stroke="#fbbf24" stroke-width="3"/>
+
+    <!-- Bottom roll -->
+    <rect x="112" y="356" width="272" height="44" rx="22" fill="url(#parchmentRoll)" stroke="#fde68a" stroke-width="3"/>
+    <circle cx="112" cy="378" r="14" fill="#78350f" stroke="#fbbf24" stroke-width="3"/>
+    <circle cx="384" cy="378" r="14" fill="#78350f" stroke="#fbbf24" stroke-width="3"/>
+
+    <!-- Decorative scripture lines (abstract, no text) -->
+    <g stroke="#b45309" stroke-width="7" stroke-linecap="round" opacity="0.45">
+      <line x1="170" y1="186" x2="310" y2="186"/>
+      <line x1="170" y1="214" x2="326" y2="214"/>
+      <line x1="170" y1="242" x2="290" y2="242"/>
+      <line x1="170" y1="270" x2="255" y2="270"/>
+    </g>
+
+    <!-- Golden wax seal with cross -->
+    <circle cx="288" cy="316" r="34" fill="url(#seal)" stroke="#fef08a" stroke-width="3.5"/>
+    <rect x="283" y="297" width="10" height="38" rx="4" fill="#fef9c3"/>
+    <rect x="273" y="307" width="30" height="10" rx="4" fill="#fef9c3"/>
+
+    <!-- Feather Quill -->
+    <g transform="translate(15, -10)">
+      <path d="M295 295 C325 235, 370 155, 424 104 C432 146, 405 218, 336 276 L310 298 Z"
+            fill="url(#feather)" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>
+      <!-- Quill shaft -->
+      <path d="M284 312 Q350 220 422 108" fill="none" stroke="#fef08a" stroke-width="5" stroke-linecap="round"/>
+      <!-- Nib -->
+      <path d="M276 324 L292 296 L306 306 Z" fill="#f59e0b" stroke="#fef9c3" stroke-width="2"/>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="60%">
+      <stop offset="0%" stop-color="#a21caf"/>
+      <stop offset="55%" stop-color="#581c87"/>
+      <stop offset="100%" stop-color="#2e1065"/>
+    </radialGradient>
+    <radialGradient id="aura" cx="50%" cy="50%" r="45%">
+      <stop offset="0%" stop-color="#fde047" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#fde047" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="goldMain" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="40%" stop-color="#facc15"/>
+      <stop offset="85%" stop-color="#ca8a04"/>
+      <stop offset="100%" stop-color="#854d0e"/>
+    </linearGradient>
+    <linearGradient id="goldDark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#eab308"/>
+      <stop offset="100%" stop-color="#713f12"/>
+    </linearGradient>
+    <radialGradient id="ruby" cx="35%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#fda4af"/>
+      <stop offset="45%" stop-color="#e11d48"/>
+      <stop offset="100%" stop-color="#881337"/>
+    </radialGradient>
+    <radialGradient id="sapphire" cx="35%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#93c5fd"/>
+      <stop offset="45%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#1e3a8a"/>
+    </radialGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#140529" flood-opacity="0.65"/>
+    </filter>
+  </defs>
+
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <circle cx="256" cy="256" r="220" fill="url(#aura)"/>
+
+  <!-- Sparkles -->
+  <g fill="#fef08a" opacity="0.85">
+    <path d="M110 130 l6 14 14 6-14 6-6 14-6-14-14-6 14-6z"/>
+    <path d="M402 140 l5 11 11 5-11 5-5 11-5-11-11-5 11-5z"/>
+    <path d="M380 375 l4 9 9 4-9 4-4 9-4-9-9-4 9-4z"/>
+    <circle cx="132" cy="365" r="5"/>
+    <circle cx="256" cy="96" r="4"/>
+  </g>
+
+  <g filter="url(#shadow)">
+    <!-- Back velvet cushion -->
+    <path d="M126 300 C135 215, 195 190, 256 190 C317 190, 377 215, 386 300 Z" fill="#701a75"/>
+
+    <!-- Back crown spikes -->
+    <path d="M150 295 L136 198 L205 245 Z" fill="url(#goldDark)"/>
+    <path d="M362 295 L376 198 L307 245 Z" fill="url(#goldDark)"/>
+
+    <!-- Front crown body -->
+    <path d="M108 332 L92 186 L186 248 L256 148 L326 248 L420 186 L404 332 Q256 368 108 332 Z"
+          fill="url(#goldMain)" stroke="#fef9c3" stroke-width="4" stroke-linejoin="round"/>
+
+    <!-- Inner bevel highlight -->
+    <path d="M120 318 L110 208 L188 260 L256 168 L324 260 L402 208 L392 318 Q256 350 120 318 Z"
+          fill="none" stroke="#fef08a" stroke-width="2.5" opacity="0.6"/>
+
+    <!-- Crown base band -->
+    <path d="M104 328 Q256 364 408 328 L412 362 Q256 400 100 362 Z"
+          fill="url(#goldDark)" stroke="#fef08a" stroke-width="3"/>
+    <path d="M108 334 Q256 369 404 334" fill="none" stroke="#fef9c3" stroke-width="3" opacity="0.75"/>
+
+    <!-- Top orbs -->
+    <circle cx="92" cy="182" r="16" fill="url(#goldMain)" stroke="#fef9c3" stroke-width="2.5"/>
+    <circle cx="256" cy="144" r="20" fill="url(#goldMain)" stroke="#fef9c3" stroke-width="3"/>
+    <circle cx="420" cy="182" r="16" fill="url(#goldMain)" stroke="#fef9c3" stroke-width="2.5"/>
+
+    <!-- Small cross atop center orb -->
+    <rect x="251" y="102" width="10" height="32" rx="4" fill="url(#goldMain)" stroke="#fef9c3" stroke-width="2"/>
+    <rect x="241" y="112" width="30" height="10" rx="4" fill="url(#goldMain)" stroke="#fef9c3" stroke-width="2"/>
+
+    <!-- Gems -->
+    <ellipse cx="256" cy="290" rx="22" ry="26" fill="url(#ruby)" stroke="#fde047" stroke-width="4"/>
+    <ellipse cx="249" cy="281" rx="6" ry="9" fill="#ffffff" opacity="0.55" transform="rotate(-20 249 281)"/>
+
+    <circle cx="170" cy="298" r="15" fill="url(#sapphire)" stroke="#fde047" stroke-width="3.5"/>
+    <circle cx="165" cy="293" r="4" fill="#ffffff" opacity="0.55"/>
+
+    <circle cx="342" cy="298" r="15" fill="url(#sapphire)" stroke="#fde047" stroke-width="3.5"/>
+    <circle cx="337" cy="293" r="4" fill="#ffffff" opacity="0.55"/>
+
+    <!-- Band studs -->
+    <circle cx="145" cy="356" r="6" fill="#fef08a"/>
+    <circle cx="200" cy="366" r="6" fill="#fef08a"/>
+    <circle cx="256" cy="370" r="7" fill="#fef08a"/>
+    <circle cx="312" cy="366" r="6" fill="#fef08a"/>
+    <circle cx="367" cy="356" r="6" fill="#fef08a"/>
+  </g>
+</svg>

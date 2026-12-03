@@ -1,0 +1,81 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    background: radial-gradient(circle at 15% 15%, #2e2e32 0%, #252527 55%, #1c1c1e 100%);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: 'Fredoka', system-ui, sans-serif;
+  }
+}
+
+/* Claymorphism Utility Classes (#252527 Charcoal + Orange) */
+.clay-card {
+  background: linear-gradient(145deg, #2e2e31, #232325);
+  border-radius: 32px;
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    inset 6px 6px 14px rgba(255, 255, 255, 0.08),
+    inset -8px -8px 18px rgba(10, 10, 12, 0.65),
+    0 20px 40px rgba(0, 0, 0, 0.45);
+}
+
+.clay-card-sm {
+  background: linear-gradient(145deg, #333337, #27272a);
+  border-radius: 22px;
+  border: 1.5px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    inset 4px 4px 10px rgba(255, 255, 255, 0.08),
+    inset -5px -5px 12px rgba(10, 10, 12, 0.55),
+    0 10px 22px rgba(0, 0, 0, 0.35);
+}
+
+.clay-btn {
+  border-radius: 20px;
+  border: 2px solid rgba(255, 255, 255, 0.28);
+  box-shadow:
+    inset 4px 4px 10px rgba(255, 255, 255, 0.32),
+    inset -4px -6px 12px rgba(0, 0, 0, 0.3),
+    0 10px 20px rgba(0, 0, 0, 0.35);
+  transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease;
+}
+
+.clay-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+}
+
+.clay-btn:active:not(:disabled) {
+  transform: translateY(2px) scale(0.98);
+  box-shadow:
+    inset 2px 2px 6px rgba(255, 255, 255, 0.22),
+    inset -2px -3px 8px rgba(0, 0, 0, 0.35),
+    0 4px 10px rgba(0, 0, 0, 0.3);
+}
+
+.clay-input {
+  background: #1c1c1e;
+  border-radius: 18px;
+  border: 2px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 4px 4px 10px rgba(0, 0, 0, 0.65),
+    inset -3px -3px 8px rgba(255, 255, 255, 0.06);
+}
+
+.clay-input:focus {
+  outline: none;
+  border-color: #f97316;
+}
+
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+}
+
+.animate-float {
+  animation: floatSlow 3.5s ease-in-out infinite;
+}

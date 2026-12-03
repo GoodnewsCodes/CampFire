@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#1e3a8a"/>
+      <stop offset="60%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#020617"/>
+    </radialGradient>
+    <linearGradient id="beamL" x1="100%" y1="50%" x2="0%" y2="50%">
+      <stop offset="0%" stop-color="#fde047" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#fde047" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="beamR" x1="0%" y1="50%" x2="100%" y2="50%">
+      <stop offset="0%" stop-color="#fde047" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#fde047" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="towerWhite" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#cbd5e1"/>
+      <stop offset="40%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#94a3b8"/>
+    </linearGradient>
+    <linearGradient id="towerRed" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#b91c1c"/>
+      <stop offset="40%" stop-color="#ef4444"/>
+      <stop offset="100%" stop-color="#7f1d1d"/>
+    </linearGradient>
+    <linearGradient id="wave1" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#0369a1"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#020617" flood-opacity="0.7"/>
+    </filter>
+  </defs>
+
+  <rect width="512" height="512" fill="url(#bg)"/>
+
+  <!-- Stars -->
+  <g fill="#fef9c3" opacity="0.85">
+    <circle cx="96" cy="94" r="3.5"/>
+    <circle cx="164" cy="72" r="2.5"/>
+    <circle cx="368" cy="86" r="3.5"/>
+    <circle cx="424" cy="132" r="2.5"/>
+    <circle cx="88" cy="240" r="2.5"/>
+    <circle cx="412" cy="252" r="3"/>
+  </g>
+
+  <!-- Light Beams -->
+  <polygon points="256,162 24,106 24,226" fill="url(#beamL)"/>
+  <polygon points="256,162 488,106 488,226" fill="url(#beamR)"/>
+
+  <!-- Lighthouse -->
+  <g filter="url(#shadow)">
+    <!-- Rock base -->
+    <path d="M138 415 Q170 355 256 355 Q342 355 374 415 Z" fill="#475569" stroke="#64748b" stroke-width="3"/>
+
+    <!-- Striped Tower -->
+    <polygon points="212,202 300,202 316,368 196,368" fill="url(#towerWhite)" stroke="#e2e8f0" stroke-width="2"/>
+    <polygon points="208,244 304,244 309,288 203,288" fill="url(#towerRed)"/>
+    <polygon points="200,326 312,326 316,368 196,368" fill="url(#towerRed)"/>
+
+    <!-- Gallery deck -->
+    <rect x="194" y="186" width="124" height="18" rx="6" fill="#1e293b" stroke="#94a3b8" stroke-width="2.5"/>
+
+    <!-- Lantern room -->
+    <rect x="220" y="138" width="72" height="48" rx="6" fill="#fef08a" stroke="#f59e0b" stroke-width="4"/>
+    <circle cx="256" cy="162" r="18" fill="#ffffff" opacity="0.9"/>
+
+    <!-- Roof dome -->
+    <path d="M210 140 Q256 88 302 140 Z" fill="url(#towerRed)" stroke="#fca5a5" stroke-width="2.5"/>
+    <circle cx="256" cy="100" r="7" fill="#fde047"/>
+  </g>
+
+  <!-- Stylized Waves -->
+  <path d="M0 404 Q64 378 128 404 T256 404 T384 404 T512 404 L512 512 L0 512 Z" fill="url(#wave1)"/>
+  <path d="M0 442 Q64 420 128 442 T256 442 T384 442 T512 442 L512 512 L0 512 Z" fill="#0284c7" opacity="0.85"/>
+  <path d="M0 404 Q64 378 128 404 T256 404 T384 404 T512 404" fill="none" stroke="#bae6fd" stroke-width="4" opacity="0.7"/>
+</svg>
