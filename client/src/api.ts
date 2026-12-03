@@ -17,9 +17,11 @@ async function getIdToken(): Promise<string> {
   return currentUser.getIdToken();
 }
 
+const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
+
 async function request<T>(url: string, options?: RequestInit): Promise<T> {
   const token = await getIdToken();
-  const res = await fetch(url, {
+  const res = await fetch(`${API_BASE}${url}`, {
     ...options,
     headers: {
       'Content-Type': 'application/json',

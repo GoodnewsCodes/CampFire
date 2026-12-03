@@ -63,6 +63,24 @@ npm run dev
 npm run build
 ```
 
+## Deploying Client to GitHub Pages
+
+A GitHub Actions workflow is included at `.github/workflows/deploy-pages.yml` to build and deploy `client/` to `https://goodnewscodes.github.io/CampFire/`.
+
+1. **Enable GitHub Pages**: In your repository, go to **Settings → Pages → Build and deployment**, and set **Source** to **GitHub Actions**.
+2. **Add Repository Secrets**: Go to **Settings → Secrets and variables → Actions** and add:
+   - `VITE_API_URL` — Public URL of your deployed backend server (e.g. `https://your-server.onrender.com`)
+   - `VITE_FIREBASE_API_KEY`
+   - `VITE_FIREBASE_AUTH_DOMAIN`
+   - `VITE_FIREBASE_PROJECT_ID`
+   - `VITE_FIREBASE_STORAGE_BUCKET`
+   - `VITE_FIREBASE_MESSAGING_SENDER_ID`
+   - `VITE_FIREBASE_APP_ID`
+3. **Configure Backend & Firebase**:
+   - Set `CLIENT_ORIGIN=https://goodnewscodes.github.io` on your backend server so CORS and Socket.IO allow requests from GitHub Pages.
+   - Add `goodnewscodes.github.io` to **Firebase Console → Authentication → Settings → Authorized domains**.
+4. **Deploy**: Push to `main` (or trigger **Actions → Deploy Client to GitHub Pages → Run workflow**).
+
 ## License
 
 This project is licensed under the [MIT License](LICENSE).
