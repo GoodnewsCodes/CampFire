@@ -70,7 +70,11 @@ app.use(
 );
 app.use(express.json());
 
-// Lightweight unauthenticated health check for waking the server (e.g. Render cold starts)
+// Lightweight unauthenticated health checks for Render and waking the server
+app.get('/', (_req, res) => {
+  res.json({ ok: true, service: 'CampFire API', status: 'awake' });
+});
+
 app.get('/api/health', (_req, res) => {
   res.json({ ok: true, status: 'awake' });
 });
