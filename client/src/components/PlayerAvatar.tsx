@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Check } from 'lucide-react';
-import { GAME_AVATARS } from '../avatars';
+import { GAME_AVATARS, resolveAvatarSrc } from '../avatars';
 
 interface PlayerAvatarProps {
   nickname: string;
@@ -33,8 +33,10 @@ export const PlayerAvatar: React.FC<PlayerAvatarProps> = ({
     setImgError(false);
   }, [avatarUrl]);
 
-  const isGameAvatar = Boolean(avatarUrl && avatarUrl.startsWith('/avatars/'));
-  const resolvedUrl = !imgError && isGameAvatar ? avatarUrl! : getFallbackAvatarUrl(nickname);
+  const isGameAvatar = Boolean(avatarUrl && /\/avatars\/[^/?#]+$/.test(avatarUrl));
+  const resolvedUrl = resolveAvatarSrc(
+    !imgError && isGameAvatar ? avatarUrl! : getFallbackAvatarUrl(nickname)
+  );
 
   return (
     <div className={`overflow-hidden bg-zinc-900 shrink-0 ${className}`}>
@@ -65,7 +67,9 @@ export const AvatarPicker: React.FC<AvatarPickerProps> = ({
   return (
     <div className="grid grid-cols-5 gap-2.5">
       {GAME_AVATARS.map((avatar) => {
-        const isSelected = selectedUrl === avatar.url;
+        const isSelected =
+          selectedUrl === avatar.url ||
+          (selectedUrl ? resolveAvatarSrc(selectedUrl) === resolveAvatarSrc(avatar.url) : false);
         return (
           <button
             key={avatar.id}
@@ -80,7 +84,7 @@ export const AvatarPicker: React.FC<AvatarPickerProps> = ({
             } ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
           >
             <img
-              src={avatar.url}
+              src={resolveAvatarSrc(avatar.url)}
               alt={avatar.name}
               className="w-full h-full object-cover"
             />

@@ -81,6 +81,16 @@ const VALID_GAME_AVATARS = new Set([
 ]);
 
 const DEFAULT_GAME_AVATAR = '/avatars/lion-of-judah.webp';
+
+function normalizeGameAvatarUrl(avatarUrl: string): string | null {
+  const clean = avatarUrl.trim();
+  if (VALID_GAME_AVATARS.has(clean)) return clean;
+  const match = clean.match(/(\/avatars\/[^/?#]+)$/);
+  if (match && VALID_GAME_AVATARS.has(match[1])) {
+    return match[1];
+  }
+  return null;
+}
 const USER_CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
 async function generateUniqueUserCode(): Promise<string> {
@@ -176,8 +186,8 @@ export async function updateUserAvatar(
   userId: string,
   avatarUrl: string
 ): Promise<UserProfile | null> {
-  const clean = avatarUrl.trim();
-  if (!VALID_GAME_AVATARS.has(clean)) {
+  const clean = normalizeGameAvatarUrl(avatarUrl);
+  if (!clean) {
     return null;
   }
 

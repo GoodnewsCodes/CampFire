@@ -208,8 +208,8 @@ export const AuthOnboarding: React.FC<Props> = ({ initialUser = null, onComplete
                     type="button"
                     onClick={() => setNickname(s)}
                     className={`px-3 py-2.5 rounded-xl text-sm font-bold border transition cursor-pointer ${nickname === s
-                        ? 'bg-orange-400 text-zinc-950 border-orange-300 shadow-md'
-                        : 'bg-zinc-900/50 text-zinc-100 border-zinc-500/30 hover:border-orange-400/50'
+                      ? 'bg-orange-400 text-zinc-950 border-orange-300 shadow-md'
+                      : 'bg-zinc-900/50 text-zinc-100 border-zinc-500/30 hover:border-orange-400/50'
                       }`}
                   >
                     {s}
@@ -247,7 +247,7 @@ export const AuthOnboarding: React.FC<Props> = ({ initialUser = null, onComplete
                 disabled={loading || !nickname.trim()}
                 className="w-full py-3.5 clay-btn bg-gradient-to-r from-emerald-400 to-teal-500 text-zinc-950 font-extrabold text-base flex items-center justify-center gap-2 cursor-pointer"
               >
-                Lock In Nickname
+                Continue
                 <ArrowRight className="w-5 h-5" />
               </button>
             </motion.form>
