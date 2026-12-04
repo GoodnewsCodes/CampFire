@@ -114,6 +114,11 @@ export const TriviaGame: React.FC<Props> = ({
   const progressPct = Math.max(0, Math.min(100, (timeLeftMs / question.durationMs) * 100));
   const secondsLeft = Math.ceil(timeLeftMs / 1000);
   const streakMultiplier = me ? 1 + Math.min(me.inGameStreak, 4) * 0.25 : 1;
+  const isRoundCorrect = Boolean(reveal && me?.lastRoundCorrect);
+  const isTimedOut = Boolean(
+    reveal && !me?.lastRoundCorrect && selectedIndex === null && !me?.answeredThisRound
+  );
+  const isWrongAnswer = Boolean(reveal && !me?.lastRoundCorrect && !isTimedOut);
 
   useCountdownAudio(
     secondsLeft,
@@ -247,6 +252,32 @@ export const TriviaGame: React.FC<Props> = ({
         </div>
       )}
 
+      {/* Outcome Pill */}
+      {reveal && (
+        <motion.div
+          initial={{ opacity: 0, scale: 0.92 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="relative z-10 flex justify-center"
+        >
+          {isRoundCorrect ? (
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-emerald-500/20 border-2 border-emerald-400/60 text-emerald-200 font-display font-bold text-base shadow-lg">
+              <CheckCircle2 className="w-5 h-5 text-emerald-300" />
+              Correct!
+            </div>
+          ) : isTimedOut ? (
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-amber-500/20 border-2 border-amber-400/60 text-amber-200 font-display font-bold text-base shadow-lg">
+              <Clock className="w-5 h-5 text-amber-300" />
+              Time&apos;s Up!
+            </div>
+          ) : (
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-rose-500/20 border-2 border-rose-400/60 text-rose-200 font-display font-bold text-base shadow-lg">
+              <XCircle className="w-5 h-5 text-rose-300" />
+              Wrong Answer!
+            </div>
+          )}
+        </motion.div>
+      )}
+
       {/* Answer Grid */}
       <div
         className={`relative z-10 grid gap-3 ${
@@ -302,7 +333,13 @@ export const TriviaGame: React.FC<Props> = ({
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          className="relative z-10 bg-zinc-900/95 border-2 border-emerald-400/60 border-b-[5px] border-b-emerald-700 rounded-3xl p-5 flex flex-col md:flex-row items-center justify-between gap-4 shadow-xl"
+          className={`relative z-10 bg-zinc-900/95 border-2 border-b-[5px] rounded-3xl p-5 flex flex-col md:flex-row items-center justify-between gap-4 shadow-xl ${
+            isRoundCorrect
+              ? 'border-emerald-400/60 border-b-emerald-700'
+              : isTimedOut
+                ? 'border-amber-400/60 border-b-amber-700'
+                : 'border-rose-400/60 border-b-rose-700'
+          }`}
         >
           <div className="space-y-1 text-center md:text-left">
             <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-emerald-300">
@@ -312,13 +349,27 @@ export const TriviaGame: React.FC<Props> = ({
             <p className="text-sm text-zinc-100">{reveal.funFact}</p>
           </div>
 
-          <div className="text-center md:text-right shrink-0">
-            {me?.lastRoundCorrect ? (
+          <div className="text-center md:text-right shrink-0 space-y-0.5">
+            {isRoundCorrect ? (
               <div className="text-emerald-300 font-display font-bold text-2xl">
-                +{me.lastRoundPoints} pts!
+                +{me?.lastRoundPoints ?? 0} pts!
               </div>
+            ) : isTimedOut ? (
+              <>
+                <div className="inline-flex items-center gap-1.5 text-amber-300 font-display font-bold text-xl">
+                  <Clock className="w-5 h-5" />
+                  Time&apos;s Up!
+                </div>
+                <div className="text-xs font-bold text-zinc-400">Next round coming up!</div>
+              </>
             ) : (
-              <div className="text-rose-300 font-bold text-lg">Next round coming up!</div>
+              <>
+                <div className="inline-flex items-center gap-1.5 text-rose-300 font-display font-bold text-xl">
+                  <XCircle className="w-5 h-5" />
+                  Wrong Answer!
+                </div>
+                <div className="text-xs font-bold text-zinc-400">Next round coming up!</div>
+              </>
             )}
           </div>
         </motion.div>

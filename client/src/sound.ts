@@ -156,24 +156,40 @@ export function playWin(): void {
 }
 
 /**
- * Gentle descending tone for wrong answers or invalid guesses.
+ * Classic trivia fail buzzer for wrong answers or invalid guesses.
  */
 export function playWrong(): void {
   playTone({
-    freq: 260,
-    endFreq: 210,
+    freq: 185,
+    endFreq: 165,
+    duration: 0.14,
+    delay: 0,
+    type: 'sawtooth',
+    volume: 0.1,
+  });
+  playTone({
+    freq: 185,
+    endFreq: 165,
     duration: 0.14,
     delay: 0,
     type: 'triangle',
-    volume: 0.14,
+    volume: 0.08,
   });
   playTone({
-    freq: 195,
-    endFreq: 145,
-    duration: 0.22,
-    delay: 0.11,
+    freq: 140,
+    endFreq: 98,
+    duration: 0.32,
+    delay: 0.13,
+    type: 'sawtooth',
+    volume: 0.11,
+  });
+  playTone({
+    freq: 140,
+    endFreq: 98,
+    duration: 0.32,
+    delay: 0.13,
     type: 'triangle',
-    volume: 0.14,
+    volume: 0.09,
   });
 }
 
