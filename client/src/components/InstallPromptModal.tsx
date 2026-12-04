@@ -134,7 +134,7 @@ export const InstallPromptModal: React.FC = () => {
 
             <div className="w-16 h-16 rounded-2xl overflow-hidden mx-auto border-2 border-orange-400/50 shadow-lg shadow-orange-500/20 bg-zinc-950">
               <img
-                src="/apple-icon-180x180.png"
+                src={`${import.meta.env.BASE_URL}apple-icon-180x180.png`}
                 alt="CampFire app icon"
                 className="w-full h-full object-cover"
               />
