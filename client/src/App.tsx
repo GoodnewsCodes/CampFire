@@ -30,6 +30,7 @@ import { TextPromptGame } from './components/TextPromptGame';
 import { SkribblGame } from './components/SkribblGame';
 import { Podium } from './components/Podium';
 import { InstallPromptModal } from './components/InstallPromptModal';
+import { LoadingSpinner } from './components/LoadingSpinner';
 import { initGlobalClickSound, playClue, playReaction } from './sound';
 
 export function App() {
@@ -38,6 +39,7 @@ export function App() {
 
   const [room, setRoom] = useState<RoomState | null>(null);
   const [roomError, setRoomError] = useState<string | null>(null);
+  const [launchingLabel, setLaunchingLabel] = useState<string | null>(null);
   const [reactions, setReactions] = useState<
     Array<{ id: string; nickname: string; emoji: string }>
   >([]);
@@ -123,6 +125,7 @@ export function App() {
   useEffect(() => {
     const onRoomState = (state: RoomState) => {
       setRoom(state);
+      setLaunchingLabel(null);
       if (state.phase === 'lobby') {
         setTriviaQ(null);
         setTriviaReveal(null);
@@ -318,25 +321,43 @@ export function App() {
   const handleCreateRoom = async (gameType: GameType, solo = false) => {
     if (!user) return;
     setRoomError(null);
+    setLaunchingLabel(solo ? 'Starting solo match...' : 'Creating room...');
     preGameStatsRef.current = { streak: user.currentStreak, points: user.totalPoints };
-    await connectAuthenticatedSocket();
-    socket.emit(
-      'room:create',
-      { gameType, roundCount: 5, solo },
-      (res: { ok: boolean; error?: string }) => {
-        if (!res.ok && res.error) setRoomError(res.error);
-      }
-    );
+    try {
+      await connectAuthenticatedSocket();
+      socket.emit(
+        'room:create',
+        { gameType, roundCount: 5, solo },
+        (res: { ok: boolean; error?: string }) => {
+          if (!res.ok) {
+            setLaunchingLabel(null);
+            if (res.error) setRoomError(res.error);
+          }
+        }
+      );
+    } catch {
+      setLaunchingLabel(null);
+      setRoomError('Could not connect to game server. Please try again.');
+    }
   };
 
   const handleJoinRoom = async (code: string) => {
     if (!user) return;
     setRoomError(null);
+    setLaunchingLabel('Joining room...');
     preGameStatsRef.current = { streak: user.currentStreak, points: user.totalPoints };
-    await connectAuthenticatedSocket();
-    socket.emit('room:join', { code }, (res: { ok: boolean; error?: string }) => {
-      if (!res.ok && res.error) setRoomError(res.error);
-    });
+    try {
+      await connectAuthenticatedSocket();
+      socket.emit('room:join', { code }, (res: { ok: boolean; error?: string }) => {
+        if (!res.ok) {
+          setLaunchingLabel(null);
+          if (res.error) setRoomError(res.error);
+        }
+      });
+    } catch {
+      setLaunchingLabel(null);
+      setRoomError('Could not connect to game server. Please try again.');
+    }
   };
 
   const handleLeaveRoom = () => {
@@ -376,16 +397,16 @@ export function App() {
   };
 
   if (booting) {
-    return (
-      <div className="min-h-screen flex items-center justify-center text-orange-300 font-display text-2xl">
-        Loading Games...
-      </div>
-    );
+    return <LoadingSpinner fullScreen label="Loading Games..." />;
   }
 
   const renderView = () => {
     if (!user || !user.nickname) {
       return <AuthOnboarding initialUser={user} onComplete={handleAuthComplete} />;
+    }
+
+    if (launchingLabel) {
+      return <LoadingSpinner fullScreen label={launchingLabel} sublabel="Get ready!" />;
     }
 
     if (!room) {
@@ -409,10 +430,13 @@ export function App() {
           room={room}
           currentUserId={user.id}
           reactions={reactions}
-          onConfigure={(gameType, roundCount) =>
-            socket.emit('room:configure', { code: room.code, gameType, roundCount })
+          onConfigure={(gameType, roundCount, difficulty) =>
+            socket.emit('room:configure', { code: room.code, gameType, roundCount, difficulty })
           }
-          onStart={() => socket.emit('game:start', { code: room.code })}
+          onStart={() => {
+            setLaunchingLabel('Starting round...');
+            socket.emit('game:start', { code: room.code });
+          }}
           onLeave={handleLeaveRoom}
           onSendReaction={(emoji) => socket.emit('room:reaction', { code: room.code, emoji })}
         />
@@ -518,11 +542,7 @@ export function App() {
       );
     }
 
-    return (
-      <div className="min-h-screen flex items-center justify-center text-orange-300 font-display text-2xl">
-        Starting round...
-      </div>
-    );
+    return <LoadingSpinner fullScreen label="Starting round..." sublabel="Get ready!" />;
   };
 
   return (

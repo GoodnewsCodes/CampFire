@@ -73,6 +73,7 @@ interface RoomState {
   hostUserId: string;
   gameType: GameType;
   roundCount: number;
+  difficulty: DifficultyLevel;
   isEndless?: boolean;
   phase: RoomPhase;
   currentRound: number; // 0-indexed
@@ -155,6 +156,7 @@ function emitRoomState(io: Server, room: RoomState) {
     hostUserId: room.hostUserId,
     gameType: room.gameType,
     roundCount: room.roundCount,
+    difficulty: room.difficulty,
     phase: room.phase,
     currentRound: room.currentRound,
     players: serializePlayers(room),
@@ -178,7 +180,7 @@ function clearRoomTimers(room: RoomState) {
 
 function revealNextRiddleClue(io: Server, room: RoomState): boolean {
   const r = getRiddleQ(room);
-  if (room.cluesRevealed >= r.clues.length) return false;
+  if (!r || room.cluesRevealed >= r.clues.length) return false;
   room.cluesRevealed += 1;
   io.to(room.code).emit('game:riddle_clue', {
     clues: r.clues.slice(0, room.cluesRevealed),
@@ -534,10 +536,10 @@ export function registerGameHandlers(io: Server) {
             room.gameType
           );
           const seenSets = Array.from(seenMap.values());
-          if (room.gameType === 'trivia') room.triviaQuestions = pickRandomTrivia(999, seenSets);
-          else if (room.gameType === 'riddles') room.riddleQuestions = pickRandomRiddles(999, seenSets);
-          else if (room.gameType === 'who_said_it') room.whoSaidItQuestions = pickRandomWhoSaidIt(999, seenSets);
-          else if (room.gameType === 'emoji_pictionary') room.emojiQuestions = pickRandomEmojiPictionary(999, seenSets);
+          if (room.gameType === 'trivia') room.triviaQuestions = pickRandomTrivia(999, seenSets, room.difficulty);
+          else if (room.gameType === 'riddles') room.riddleQuestions = pickRandomRiddles(999, seenSets, room.difficulty);
+          else if (room.gameType === 'who_said_it') room.whoSaidItQuestions = pickRandomWhoSaidIt(999, seenSets, room.difficulty);
+          else if (room.gameType === 'emoji_pictionary') room.emojiQuestions = pickRandomEmojiPictionary(999, seenSets, room.difficulty);
         }
         startRound(room);
       } else if (room.currentRound + 1 < room.roundCount) {
@@ -589,16 +591,16 @@ export function registerGameHandlers(io: Server) {
     room.currentRound = 0;
     const pickCount = room.isEndless ? 999 : room.roundCount;
     if (room.gameType === 'trivia') {
-      room.triviaQuestions = pickRandomTrivia(pickCount, seenSets);
+      room.triviaQuestions = pickRandomTrivia(pickCount, seenSets, room.difficulty);
       room.roundCount = room.isEndless ? 0 : room.triviaQuestions.length;
     } else if (room.gameType === 'riddles') {
-      room.riddleQuestions = pickRandomRiddles(pickCount, seenSets);
+      room.riddleQuestions = pickRandomRiddles(pickCount, seenSets, room.difficulty);
       room.roundCount = room.isEndless ? 0 : room.riddleQuestions.length;
     } else if (room.gameType === 'who_said_it') {
-      room.whoSaidItQuestions = pickRandomWhoSaidIt(pickCount, seenSets);
+      room.whoSaidItQuestions = pickRandomWhoSaidIt(pickCount, seenSets, room.difficulty);
       room.roundCount = room.isEndless ? 0 : room.whoSaidItQuestions.length;
     } else if (room.gameType === 'emoji_pictionary') {
-      room.emojiQuestions = pickRandomEmojiPictionary(pickCount, seenSets);
+      room.emojiQuestions = pickRandomEmojiPictionary(pickCount, seenSets, room.difficulty);
       room.roundCount = room.isEndless ? 0 : room.emojiQuestions.length;
     } else {
       room.skribbl = {
@@ -698,6 +700,7 @@ export function registerGameHandlers(io: Server) {
           hostUserId: userId,
           gameType: payload.gameType ?? 'trivia',
           roundCount: isEndlessSolo ? 0 : (payload.roundCount ?? 5),
+          difficulty: profile.difficulty ?? 'medium',
           isEndless: isEndlessSolo,
           phase: 'lobby',
           currentRound: 0,
@@ -781,13 +784,19 @@ export function registerGameHandlers(io: Server) {
       }
     );
 
-    socket.on('room:configure', (payload: { code: string; gameType: GameType; roundCount: number }) => {
-      const room = rooms.get(payload.code);
-      if (!room || room.hostUserId !== socket.data.userId || room.phase !== 'lobby') return;
-      room.gameType = payload.gameType;
-      room.roundCount = Math.max(3, Math.min(8, payload.roundCount));
-      emitRoomState(io, room);
-    });
+    socket.on(
+      'room:configure',
+      (payload: { code: string; gameType: GameType; roundCount: number; difficulty?: DifficultyLevel }) => {
+        const room = rooms.get(payload.code);
+        if (!room || room.hostUserId !== socket.data.userId || room.phase !== 'lobby') return;
+        room.gameType = payload.gameType;
+        room.roundCount = Math.max(3, Math.min(8, payload.roundCount));
+        if (payload.difficulty === 'easy' || payload.difficulty === 'medium' || payload.difficulty === 'hard') {
+          room.difficulty = payload.difficulty;
+        }
+        emitRoomState(io, room);
+      }
+    );
 
     socket.on('room:reaction', (payload: { code: string; emoji: string }) => {
       const room = rooms.get(payload.code);
@@ -913,9 +922,6 @@ export function registerGameHandlers(io: Server) {
         const isCorrect = r.aliases.some((a) => normalizeGuess(a) === normalized);
 
         if (!isCorrect) {
-          if (room.isEndless) {
-            revealNextRiddleClue(io, room);
-          }
           ack?.({ correct: false });
           return;
         }
@@ -994,9 +1000,6 @@ export function registerGameHandlers(io: Server) {
         const isCorrect = currentItem.aliases.some((a) => normalizeGuess(a) === normalized);
 
         if (!isCorrect) {
-          if (room.isEndless) {
-            revealNextRiddleClue(io, room);
-          }
           ack?.({ correct: false });
           return;
         }

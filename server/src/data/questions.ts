@@ -4,6 +4,7 @@ import { SKRIBBL_WORDS } from './skribblWords.js';
 import { TRIVIA_QUESTIONS } from './triviaQuestions.js';
 import {
   EmojiPictionaryQuestion,
+  QuestionDifficulty,
   RiddleQuestion,
   SkribblWord,
   TriviaQuestion,
@@ -57,32 +58,65 @@ function pickUnseenItems<T>(
   return scored.slice(0, Math.min(count, scored.length)).map((s) => s.item);
 }
 
+function filterByDifficulty<T extends { difficulty: QuestionDifficulty }>(
+  pool: T[],
+  difficulty?: QuestionDifficulty
+): T[] {
+  if (!difficulty) return pool;
+  const filtered = pool.filter((item) => item.difficulty === difficulty);
+  return filtered.length > 0 ? filtered : pool;
+}
+
 export function pickRandomTrivia(
   count: number,
-  seenByPlayer: Set<string>[] = []
+  seenByPlayer: Set<string>[] = [],
+  difficulty?: QuestionDifficulty
 ): TriviaQuestion[] {
-  return pickUnseenItems(TRIVIA_QUESTIONS, (q) => q.id, count, seenByPlayer);
+  return pickUnseenItems(
+    filterByDifficulty(TRIVIA_QUESTIONS, difficulty),
+    (q) => q.id,
+    count,
+    seenByPlayer
+  );
 }
 
 export function pickRandomRiddles(
   count: number,
-  seenByPlayer: Set<string>[] = []
+  seenByPlayer: Set<string>[] = [],
+  difficulty?: QuestionDifficulty
 ): RiddleQuestion[] {
-  return pickUnseenItems(RIDDLE_QUESTIONS, (q) => q.id, count, seenByPlayer);
+  return pickUnseenItems(
+    filterByDifficulty(RIDDLE_QUESTIONS, difficulty),
+    (q) => q.id,
+    count,
+    seenByPlayer
+  );
 }
 
 export function pickRandomWhoSaidIt(
   count: number,
-  seenByPlayer: Set<string>[] = []
+  seenByPlayer: Set<string>[] = [],
+  difficulty?: QuestionDifficulty
 ): WhoSaidItQuestion[] {
-  return pickUnseenItems(WHO_SAID_IT_QUESTIONS, (q) => q.id, count, seenByPlayer);
+  return pickUnseenItems(
+    filterByDifficulty(WHO_SAID_IT_QUESTIONS, difficulty),
+    (q) => q.id,
+    count,
+    seenByPlayer
+  );
 }
 
 export function pickRandomEmojiPictionary(
   count: number,
-  seenByPlayer: Set<string>[] = []
+  seenByPlayer: Set<string>[] = [],
+  difficulty?: QuestionDifficulty
 ): EmojiPictionaryQuestion[] {
-  return pickUnseenItems(EMOJI_PICTIONARY_QUESTIONS, (q) => q.id, count, seenByPlayer);
+  return pickUnseenItems(
+    filterByDifficulty(EMOJI_PICTIONARY_QUESTIONS, difficulty),
+    (q) => q.id,
+    count,
+    seenByPlayer
+  );
 }
 
 export function pickSkribblWordChoices(

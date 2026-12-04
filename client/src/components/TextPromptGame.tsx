@@ -34,6 +34,7 @@ export const TextPromptGame: React.FC<Props> = ({
   const [timeLeftMs, setTimeLeftMs] = useState(prompt.durationMs);
   const [showLeaveModal, setShowLeaveModal] = useState(false);
   const [keyboardCollapsed, setKeyboardCollapsed] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
   const me = players.find((p) => p.userId === currentUserId);
   const isEmoji = prompt.gameType === 'emoji_pictionary';
@@ -42,6 +43,7 @@ export const TextPromptGame: React.FC<Props> = ({
     setGuess('');
     setFeedback(null);
     setSolvedPoints(null);
+    setSubmitting(false);
     setTimeLeftMs(prompt.durationMs);
 
     const start = Date.now();
@@ -54,8 +56,10 @@ export const TextPromptGame: React.FC<Props> = ({
   }, [prompt.round, prompt.durationMs]);
 
   const submitGuess = () => {
-    if (!guess.trim() || solvedPoints !== null || reveal) return;
+    if (!guess.trim() || solvedPoints !== null || reveal || submitting) return;
+    setSubmitting(true);
     onGuess(guess.trim(), (res) => {
+      setSubmitting(false);
       if (res.correct) {
         setSolvedPoints(res.points ?? 0);
         setFeedback(null);
@@ -227,7 +231,7 @@ export const TextPromptGame: React.FC<Props> = ({
               />
               <button
                 type="submit"
-                disabled={!guess.trim()}
+                disabled={!guess.trim() || submitting}
                 className="shrink-0 px-5 py-3 rounded-xl bg-gradient-to-b from-orange-400 to-orange-500 border-b-4 border-orange-700 text-zinc-950 font-extrabold shadow-lg hover:brightness-110 disabled:opacity-40 transition flex items-center gap-2 cursor-pointer"
               >
                 <Send className="w-4 h-4" />
@@ -265,6 +269,7 @@ export const TextPromptGame: React.FC<Props> = ({
         collapsed={keyboardCollapsed}
         onToggleCollapse={() => setKeyboardCollapsed((c) => !c)}
         submitLabel="Guess"
+        disabled={submitting}
       />
     </div>
   );

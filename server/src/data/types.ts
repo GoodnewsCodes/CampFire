@@ -1,6 +1,9 @@
+export type QuestionDifficulty = 'easy' | 'medium' | 'hard';
+
 export interface TriviaQuestion {
   id: string;
   category: 'Old Testament' | 'New Testament' | 'Parables & Miracles' | 'Heroes of Faith';
+  difficulty: QuestionDifficulty;
   question: string;
   options: [string, string, string, string];
   correctIndex: number;
@@ -11,6 +14,7 @@ export interface TriviaQuestion {
 export interface RiddleQuestion {
   id: string;
   category: 'Who Am I?' | 'Place / Object' | 'Bible Event' | 'Character Edition';
+  difficulty: QuestionDifficulty;
   clues: string[];
   answer: string;
   aliases: string[];
@@ -20,6 +24,7 @@ export interface RiddleQuestion {
 
 export interface WhoSaidItQuestion {
   id: string;
+  difficulty: QuestionDifficulty;
   quote: string;
   answer: string;
   aliases: string[];
@@ -28,6 +33,7 @@ export interface WhoSaidItQuestion {
 
 export interface EmojiPictionaryQuestion {
   id: string;
+  difficulty: QuestionDifficulty;
   emojis: string;
   prompt: string;
   answer: string;

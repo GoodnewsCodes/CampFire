@@ -248,17 +248,28 @@ export const TriviaGame: React.FC<Props> = ({
       )}
 
       {/* Answer Grid */}
-      <div className="relative z-10 grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div
+        className={`relative z-10 grid gap-3 ${
+          reveal && selectedIndex === null ? 'grid-cols-1 max-w-md mx-auto' : 'grid-cols-1 sm:grid-cols-2'
+        }`}
+      >
         {question.options.map((opt, idx) => {
           const isEliminated = eliminated.includes(idx);
           const isSelected = selectedIndex === idx;
           const isCorrect = reveal?.correctIndex === idx;
 
+          const userFailed = Boolean(reveal && selectedIndex !== reveal.correctIndex);
+          if (userFailed && !isCorrect && !isSelected) {
+            return null;
+          }
+
           let extraClass = '';
           if (reveal) {
             extraClass = isCorrect
               ? 'ring-4 ring-emerald-300 scale-[1.02] brightness-110'
-              : 'opacity-40 grayscale-[40%]';
+              : isSelected
+                ? 'ring-4 ring-rose-400/80 opacity-85'
+                : 'opacity-40 grayscale-[40%]';
           } else if (isEliminated) {
             extraClass = 'opacity-15 pointer-events-none scale-95';
           } else if (isSelected) {

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Copy, Check, Play, ArrowLeft, Crown, Zap, HelpCircle, MessageSquareQuote, Smile, Paintbrush } from 'lucide-react';
-import { GameType, RoomState } from '../types';
+import { DifficultyLevel, GameType, RoomState } from '../types';
 import { PlayerAvatar } from './PlayerAvatar';
 import { playJoin } from '../sound';
 import { SoundToggleButton } from './SoundToggleButton';
@@ -16,7 +16,7 @@ interface Props {
   room: RoomState;
   currentUserId: string;
   reactions: ReactionBubble[];
-  onConfigure: (gameType: GameType, roundCount: number) => void;
+  onConfigure: (gameType: GameType, roundCount: number, difficulty?: DifficultyLevel) => void;
   onStart: () => void;
   onLeave: () => void;
   onSendReaction: (emoji: string) => void;
@@ -123,6 +123,9 @@ export const Lobby: React.FC<Props> = ({
               </>
             )}
             <span>· {room.roundCount} Rounds</span>
+            {room.gameType !== 'skribbl' && (
+              <span className="capitalize">· {room.difficulty ?? 'medium'}</span>
+            )}
           </div>
           <h1 className="text-3xl md:text-4xl font-bold text-white">
             Waiting for Friends to Join...
@@ -143,7 +146,7 @@ export const Lobby: React.FC<Props> = ({
               {[3, 5, 8].map((n) => (
                 <button
                   key={n}
-                  onClick={() => onConfigure(room.gameType, n)}
+                  onClick={() => onConfigure(room.gameType, n, room.difficulty)}
                   className={`w-9 h-9 rounded-xl font-bold text-sm transition cursor-pointer ${room.roundCount === n
                     ? 'bg-orange-400 text-zinc-950'
                     : 'bg-zinc-950/60 text-zinc-200'
@@ -153,6 +156,24 @@ export const Lobby: React.FC<Props> = ({
                 </button>
               ))}
             </div>
+
+            {room.gameType !== 'skribbl' && (
+              <div className="flex items-center gap-2">
+                <span className="text-xs text-zinc-300">Difficulty:</span>
+                {(['easy', 'medium', 'hard'] as const).map((level) => (
+                  <button
+                    key={level}
+                    onClick={() => onConfigure(room.gameType, room.roundCount, level)}
+                    className={`px-3 h-9 rounded-xl font-bold text-xs capitalize transition cursor-pointer ${(room.difficulty ?? 'medium') === level
+                      ? 'bg-orange-400 text-zinc-950'
+                      : 'bg-zinc-950/60 text-zinc-200 hover:bg-zinc-900'
+                      }`}
+                  >
+                    {level}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         )}
 

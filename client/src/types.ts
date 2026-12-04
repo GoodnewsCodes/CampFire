@@ -90,6 +90,7 @@ export interface RoomState {
   hostUserId: string;
   gameType: GameType;
   roundCount: number;
+  difficulty: DifficultyLevel;
   phase: 'lobby' | 'playing' | 'reveal' | 'finished';
   currentRound: number;
   players: RoomPlayer[];

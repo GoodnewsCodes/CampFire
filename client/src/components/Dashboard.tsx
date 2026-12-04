@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   Flame,
@@ -952,7 +952,7 @@ export const Dashboard: React.FC<Props> = ({
                     Game Difficulty
                   </span>
                   <span className="text-[11px] font-bold text-zinc-400">
-                    Affects points earned
+                    Affects question difficulty & points
                   </span>
                 </div>
                 <div className="grid grid-cols-3 gap-2">
