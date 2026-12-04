@@ -37,9 +37,9 @@ export const AchievementsTab: React.FC<Props> = ({ user, friendCount }) => {
     {
       id: 'first_game',
       title: 'First Step of Faith',
-      description: 'Complete your first Truth Tribe game.',
+      description: 'Complete your first CampFire game.',
       icon: Gamepad2,
-      colorClass: 'from-purple-500/25 to-zinc-900/90 border-purple-400/50 text-purple-300',
+      colorClass: 'bg-purple-950/65 border-purple-400/50 text-purple-300',
       current: Math.min(user.gamesPlayed, 1),
       target: 1,
     },
@@ -48,7 +48,7 @@ export const AchievementsTab: React.FC<Props> = ({ user, friendCount }) => {
       title: 'Faithful Regular',
       description: 'Play 10 games across any mode.',
       icon: BookOpen,
-      colorClass: 'from-sky-500/25 to-zinc-900/90 border-sky-400/50 text-sky-300',
+      colorClass: 'bg-sky-950/65 border-sky-400/50 text-sky-300',
       current: Math.min(user.gamesPlayed, 10),
       target: 10,
     },
@@ -57,7 +57,7 @@ export const AchievementsTab: React.FC<Props> = ({ user, friendCount }) => {
       title: 'Tribe Veteran',
       description: 'Play 25 games in Arena.',
       icon: Shield,
-      colorClass: 'from-indigo-500/25 to-zinc-900/90 border-indigo-400/50 text-indigo-300',
+      colorClass: 'bg-indigo-950/65 border-indigo-400/50 text-indigo-300',
       current: Math.min(user.gamesPlayed, 25),
       target: 25,
     },
@@ -66,7 +66,7 @@ export const AchievementsTab: React.FC<Props> = ({ user, friendCount }) => {
       title: 'Daily Flame',
       description: 'Reach a 3-day playing streak.',
       icon: Flame,
-      colorClass: 'from-orange-500/25 to-zinc-900/90 border-orange-400/50 text-orange-300',
+      colorClass: 'bg-orange-950/65 border-orange-400/50 text-orange-300',
       current: Math.min(Math.max(user.currentStreak, user.longestStreak), 3),
       target: 3,
       formatProgress: (c, t) => `${c}/${t}d`,
@@ -76,7 +76,7 @@ export const AchievementsTab: React.FC<Props> = ({ user, friendCount }) => {
       title: 'Week of Devotion',
       description: 'Maintain a 7-day streak.',
       icon: Flame,
-      colorClass: 'from-amber-500/25 to-zinc-900/90 border-amber-400/50 text-amber-300',
+      colorClass: 'bg-amber-950/65 border-amber-400/50 text-amber-300',
       current: Math.min(Math.max(user.currentStreak, user.longestStreak), 7),
       target: 7,
       formatProgress: (c, t) => `${c}/${t}d`,
@@ -86,7 +86,7 @@ export const AchievementsTab: React.FC<Props> = ({ user, friendCount }) => {
       title: 'Unquenchable Fire',
       description: 'Hit a 14-day best streak.',
       icon: Crown,
-      colorClass: 'from-rose-500/25 to-zinc-900/90 border-rose-400/50 text-rose-300',
+      colorClass: 'bg-rose-950/65 border-rose-400/50 text-rose-300',
       current: Math.min(Math.max(user.currentStreak, user.longestStreak), 14),
       target: 14,
       formatProgress: (c, t) => `${c}/${t}d`,
@@ -96,7 +96,7 @@ export const AchievementsTab: React.FC<Props> = ({ user, friendCount }) => {
       title: 'Point Collector',
       description: 'Earn 1,000 total points.',
       icon: Trophy,
-      colorClass: 'from-emerald-500/25 to-zinc-900/90 border-emerald-400/50 text-emerald-300',
+      colorClass: 'bg-emerald-950/65 border-emerald-400/50 text-emerald-300',
       current: Math.min(user.totalPoints, 1000),
       target: 1000,
       formatProgress: (c, t) => `${c.toLocaleString()}/${t.toLocaleString()}`,
@@ -106,7 +106,7 @@ export const AchievementsTab: React.FC<Props> = ({ user, friendCount }) => {
       title: 'Scripture Scholar',
       description: 'Earn 10,000 total points.',
       icon: Sparkles,
-      colorClass: 'from-yellow-500/25 to-zinc-900/90 border-yellow-400/50 text-yellow-300',
+      colorClass: 'bg-yellow-950/65 border-yellow-400/50 text-yellow-300',
       current: Math.min(user.totalPoints, 10000),
       target: 10000,
       formatProgress: (c, t) => `${c.toLocaleString()}/${t.toLocaleString()}`,
@@ -116,7 +116,7 @@ export const AchievementsTab: React.FC<Props> = ({ user, friendCount }) => {
       title: 'Hall of Faith',
       description: 'Reach 50,000 total points.',
       icon: Award,
-      colorClass: 'from-fuchsia-500/25 to-zinc-900/90 border-fuchsia-400/50 text-fuchsia-300',
+      colorClass: 'bg-fuchsia-950/65 border-fuchsia-400/50 text-fuchsia-300',
       current: Math.min(user.totalPoints, 50000),
       target: 50000,
       formatProgress: (c, t) => `${c.toLocaleString()}/${t.toLocaleString()}`,
@@ -126,7 +126,7 @@ export const AchievementsTab: React.FC<Props> = ({ user, friendCount }) => {
       title: 'Tribe Builder',
       description: 'Join or create a Tribe group.',
       icon: Users,
-      colorClass: 'from-teal-500/25 to-zinc-900/90 border-teal-400/50 text-teal-300',
+      colorClass: 'bg-teal-950/65 border-teal-400/50 text-teal-300',
       current: user.groupId ? 1 : 0,
       target: 1,
     },
@@ -135,7 +135,7 @@ export const AchievementsTab: React.FC<Props> = ({ user, friendCount }) => {
       title: 'Iron Sharpens Iron',
       description: 'Connect with a friend in the Friends tab.',
       icon: Users,
-      colorClass: 'from-cyan-500/25 to-zinc-900/90 border-cyan-400/50 text-cyan-300',
+      colorClass: 'bg-cyan-950/65 border-cyan-400/50 text-cyan-300',
       current: Math.min(friendCount, 1),
       target: 1,
     },
@@ -144,7 +144,7 @@ export const AchievementsTab: React.FC<Props> = ({ user, friendCount }) => {
       title: 'Tested in Fire',
       description: 'Enable Hard difficulty (1.5× pts) in Profile.',
       icon: Zap,
-      colorClass: 'from-red-500/25 to-zinc-900/90 border-red-400/50 text-red-300',
+      colorClass: 'bg-red-950/65 border-red-400/50 text-red-300',
       current: user.difficulty === 'hard' ? 1 : 0,
       target: 1,
     },
@@ -199,9 +199,9 @@ export const AchievementsTab: React.FC<Props> = ({ user, friendCount }) => {
           return (
             <div
               key={item.id}
-              className={`p-3.5 rounded-2xl border-2 transition-colors ${unlocked
-                ? `bg-gradient-to-r ${item.colorClass} shadow-lg`
-                : 'bg-zinc-900/75 border-white/10 opacity-80'
+              className={`p-3.5 rounded-2xl border-2 ${unlocked
+                ? item.colorClass
+                : 'bg-zinc-900/80 border-white/10 text-zinc-400'
                 }`}
             >
               <div className="flex items-start gap-3">

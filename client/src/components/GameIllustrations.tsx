@@ -18,7 +18,7 @@ export const GameBackgroundParticles: React.FC = () => {
     <div className="pointer-events-none fixed inset-0 overflow-hidden z-0">
       {/* Subtle top radial glow */}
       <div
-        className="absolute -top-24 left-1/2 -translate-x-1/2 w-[520px] h-[280px] rounded-full opacity-25 blur-3xl"
+        className="absolute -top-24 left-1/2 -translate-x-1/2 w-[520px] h-[280px] rounded-full opacity-25"
         style={{
           background:
             'radial-gradient(circle, rgba(249,115,22,0.55) 0%, rgba(168,85,247,0.25) 55%, transparent 75%)',

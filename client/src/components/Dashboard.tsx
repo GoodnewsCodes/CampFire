@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+﻿import React, { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   Flame,
@@ -16,6 +16,8 @@ import {
   Award,
   Settings,
   ArrowLeft,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import { api } from '../api';
 import { socket } from '../socket';
@@ -41,8 +43,7 @@ import {
   WhoSaidItIllustration,
 } from './GameIllustrations';
 import { fireTinyConfetti } from '../confetti';
-import { playWin } from '../sound';
-import { SoundToggleButton } from './SoundToggleButton';
+import { playWin, toggleSoundMuted, useSoundMuted } from '../sound';
 
 export interface DashboardCelebration {
   fromStreak: number;
@@ -102,6 +103,7 @@ export const Dashboard: React.FC<Props> = ({
   onCelebrationDone,
 }) => {
   const [activeTab, setActiveTab] = useState<NavTab>('arena');
+  const soundMuted = useSoundMuted();
   const [previousTab, setPreviousTab] = useState<Exclude<NavTab, 'profile'>>('arena');
   const [playMode, setPlayMode] = useState<'solo' | 'host'>('solo');
   const [joinCode, setJoinCode] = useState('');
@@ -445,8 +447,6 @@ export const Dashboard: React.FC<Props> = ({
               {displayPoints.toLocaleString()}
             </span>
           </motion.div>
-
-          <SoundToggleButton className="rounded-full" />
         </div>
       </header>
 
@@ -471,7 +471,7 @@ export const Dashboard: React.FC<Props> = ({
                     {playedToday ? 'Daily Flame Lit' : 'Daily Flame Ready'}
                   </div>
                   <h1 className="font-display text-3xl font-bold leading-none tracking-tight text-white drop-shadow-[0_3px_0_rgba(0,0,0,0.5)]">
-                    Truth Tribe
+                    CampFire
                     <span className="block text-orange-400">Arena</span>
                   </h1>
                   <p className="text-xs text-zinc-300 font-medium leading-snug">
@@ -986,6 +986,42 @@ export const Dashboard: React.FC<Props> = ({
                     );
                   })}
                 </div>
+              </div>
+
+              {/* Sound Effects Toggle */}
+              <div className="p-4 rounded-2xl bg-zinc-900/80 border-2 border-white/10 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div
+                    className={`w-10 h-10 rounded-xl flex items-center justify-center border shrink-0 ${soundMuted
+                        ? 'bg-rose-500/15 border-rose-400/30 text-rose-300'
+                        : 'bg-orange-500/15 border-orange-400/30 text-orange-300'
+                      }`}
+                  >
+                    {soundMuted ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-xs font-extrabold uppercase tracking-wider text-orange-300">
+                      Sound Effects
+                    </div>
+                    <div className="text-[11px] font-bold text-zinc-400">
+                      {soundMuted ? 'Muted across all games' : 'Game audio & clicks enabled'}
+                    </div>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={!soundMuted}
+                  aria-label={soundMuted ? 'Unmute Sound' : 'Mute Sound'}
+                  data-no-click-sound="true"
+                  onClick={() => toggleSoundMuted()}
+                  className={`px-3.5 py-2 rounded-xl border-2 font-display text-xs font-bold transition active:scale-95 cursor-pointer shrink-0 ${soundMuted
+                      ? 'bg-zinc-950/70 border-white/10 text-zinc-300 hover:border-white/25'
+                      : 'bg-gradient-to-b from-orange-400 to-orange-500 border-orange-300 text-zinc-950 shadow-md'
+                    }`}
+                >
+                  {soundMuted ? 'Off' : 'On'}
+                </button>
               </div>
 
               {/* 2x2 Career Stat Tiles */}

@@ -292,39 +292,44 @@ export function playVictory(): void {
 }
 
 /**
- * Installs a global pointerdown listener to unlock Web Audio and play a subtle
- * click on interactive buttons/links (skipping the in-app keyboard, which plays
- * its own key tick, and canvas drawing).
+ * Installs listeners to unlock Web Audio on first gesture and play a subtle
+ * click only when an actual button is clicked (skipping the in-app keyboard,
+ * which plays its own key ticks).
  */
 export function initGlobalClickSound(): () => void {
   if (typeof window === 'undefined') return () => {};
 
-  const onPointerDown = (e: PointerEvent) => {
-    // Always unlock audio context on first user gesture
+  const unlockAudio = () => {
     if (!muted) getAudioContext();
+  };
 
+  const onClick = (e: MouseEvent) => {
     const target = e.target as HTMLElement | null;
     if (!target) return;
 
-    // Skip in-app keyboard (handles its own key ticks) and canvas
-    if (target.closest('[data-sound-keyboard="true"]') || target.tagName === 'CANVAS') {
+    // Skip in-app keyboard (handles its own key ticks)
+    if (target.closest('[data-sound-keyboard="true"]')) {
       return;
     }
 
-    const interactive = target.closest(
-      'button, a, [role="button"], input[type="submit"], input[type="button"]'
-    ) as HTMLElement | null;
+    const button = target.closest(
+      'button, input[type="submit"], input[type="button"]'
+    ) as HTMLButtonElement | HTMLInputElement | null;
 
-    if (!interactive) return;
-    if ((interactive as HTMLButtonElement).disabled) return;
-    if (interactive.getAttribute('aria-disabled') === 'true') return;
-    if (interactive.dataset.noClickSound === 'true') return;
+    if (!button) return;
+    if (button.disabled) return;
+    if (button.getAttribute('aria-disabled') === 'true') return;
+    if (button.dataset.noClickSound === 'true') return;
 
     playClick();
   };
 
-  window.addEventListener('pointerdown', onPointerDown, { passive: true, capture: true });
-  return () => window.removeEventListener('pointerdown', onPointerDown, { capture: true });
+  window.addEventListener('pointerdown', unlockAudio, { passive: true, capture: true });
+  window.addEventListener('click', onClick, { passive: true, capture: true });
+  return () => {
+    window.removeEventListener('pointerdown', unlockAudio, { capture: true });
+    window.removeEventListener('click', onClick, { capture: true });
+  };
 }
 
 /**

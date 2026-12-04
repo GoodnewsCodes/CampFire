@@ -1,4 +1,4 @@
-# Truth Tribe Games — Software Requirements Specification (SRS)
+# CampFire — Software Requirements Specification (SRS)
 
 ## 1. Vision
 An animated, **Vibrant Game-Show Arcade** web application built for a remote Christian friend group chat. Friends can play together in real time regardless of location, keep personal & group streaks alive, and compete on a shared group streak leaderboard.

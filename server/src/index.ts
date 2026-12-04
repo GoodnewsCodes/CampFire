@@ -321,5 +321,5 @@ io.use(async (socket, next) => {
 registerGameHandlers(io);
 
 server.listen(PORT, () => {
-  console.log(`Truth Tribe server listening on http://localhost:${PORT}`);
+  console.log(`CampFire server listening on http://localhost:${PORT}`);
 });
