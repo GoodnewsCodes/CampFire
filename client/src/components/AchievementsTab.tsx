@@ -154,14 +154,7 @@ export const AchievementsTab: React.FC<Props> = ({ user, friendCount }) => {
   const overallPct = Math.round((unlockedCount / achievements.length) * 100);
 
   return (
-    <motion.div
-      key="tab-achievements"
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -8 }}
-      transition={{ duration: 0.2 }}
-      className="space-y-5"
-    >
+    <div className="w-full space-y-5">
       {/* Header & Overall Progress */}
       <div className="pt-1 space-y-3">
         <div className="flex items-center justify-between gap-2">
@@ -222,17 +215,17 @@ export const AchievementsTab: React.FC<Props> = ({ user, friendCount }) => {
                 </div>
 
                 <div className="flex-1 min-w-0 space-y-0.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <h3 className="font-display text-sm font-bold text-white truncate">
+                  <div className="flex items-start justify-between gap-2">
+                    <h3 className="font-display text-sm font-bold text-white leading-snug">
                       {item.title}
                     </h3>
                     {unlocked ? (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-300 text-[10px] font-extrabold uppercase shrink-0">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-300 text-[10px] font-extrabold uppercase shrink-0 whitespace-nowrap">
                         <Check className="w-3 h-3 stroke-[3]" />
                         Unlocked
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-zinc-800 border border-white/10 text-zinc-400 text-[10px] font-bold shrink-0">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-zinc-800 border border-white/10 text-zinc-400 text-[10px] font-bold shrink-0 whitespace-nowrap">
                         <Lock className="w-2.5 h-2.5" />
                         {progressText}
                       </span>
@@ -255,6 +248,6 @@ export const AchievementsTab: React.FC<Props> = ({ user, friendCount }) => {
           );
         })}
       </div>
-    </motion.div>
+    </div>
   );
 };

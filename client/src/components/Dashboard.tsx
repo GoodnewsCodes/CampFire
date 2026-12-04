@@ -41,6 +41,8 @@ import {
   WhoSaidItIllustration,
 } from './GameIllustrations';
 import { fireTinyConfetti } from '../confetti';
+import { playWin } from '../sound';
+import { SoundToggleButton } from './SoundToggleButton';
 
 export interface DashboardCelebration {
   fromStreak: number;
@@ -205,6 +207,7 @@ export const Dashboard: React.FC<Props> = ({
       if (toStreak > fromStreak) {
         setAnimatingStat('streak');
         fireTinyConfetti(0.58);
+        playWin();
         animateValue(fromStreak, toStreak, 550, setDisplayStreak, () => {
           if (cancelled) return;
           timeoutId = setTimeout(runPointsPhase, 200);
@@ -364,7 +367,7 @@ export const Dashboard: React.FC<Props> = ({
   };
 
   return (
-    <div className="relative min-h-screen w-full max-w-md mx-auto flex flex-col pb-28 text-white select-none">
+    <div className="relative min-h-screen w-full max-w-md mx-auto flex flex-col pb-32 text-white select-none">
       <GameBackgroundParticles />
 
       {/* FLOATING TOP GAME HUD (No giant card wrapper!) */}
@@ -443,6 +446,7 @@ export const Dashboard: React.FC<Props> = ({
             </span>
           </motion.div>
 
+          <SoundToggleButton className="rounded-full" />
         </div>
       </header>
 
@@ -1091,19 +1095,34 @@ export const Dashboard: React.FC<Props> = ({
 
           {/* ================= FRIENDS TAB ================= */}
           {activeTab === 'friends' && (
-            <FriendsTab
+            <motion.div
               key="tab-friends"
-              user={user}
-              friends={friends}
-              setFriends={setFriends}
-              challenges={challenges}
-              setChallenges={setChallenges}
-            />
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.15 }}
+            >
+              <FriendsTab
+                user={user}
+                friends={friends}
+                setFriends={setFriends}
+                challenges={challenges}
+                setChallenges={setChallenges}
+              />
+            </motion.div>
           )}
 
           {/* ================= ACHIEVEMENTS TAB ================= */}
           {activeTab === 'achievements' && (
-            <AchievementsTab key="tab-achievements" user={user} friendCount={friends.length} />
+            <motion.div
+              key="tab-achievements"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.15 }}
+            >
+              <AchievementsTab user={user} friendCount={friends.length} />
+            </motion.div>
           )}
         </AnimatePresence>
       </main>

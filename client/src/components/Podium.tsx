@@ -4,6 +4,8 @@ import confetti from 'canvas-confetti';
 import { Crown, Flame, RotateCcw, Home } from 'lucide-react';
 import { RoomPlayer } from '../types';
 import { PlayerAvatar } from './PlayerAvatar';
+import { playVictory } from '../sound';
+import { SoundToggleButton } from './SoundToggleButton';
 
 interface Props {
   players: RoomPlayer[];
@@ -23,6 +25,7 @@ export const Podium: React.FC<Props> = ({
   onExit,
 }) => {
   useEffect(() => {
+    playVictory();
     confetti({
       particleCount: 110,
       spread: 80,
@@ -126,6 +129,7 @@ export const Podium: React.FC<Props> = ({
             <Home className="w-5 h-5" />
             Return Home
           </button>
+          <SoundToggleButton className="p-3 rounded-2xl" />
         </div>
       </motion.div>
     </div>

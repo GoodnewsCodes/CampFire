@@ -6,6 +6,8 @@ import { GameBackgroundParticles } from './GameIllustrations';
 import { fireRoundWinConfetti } from '../confetti';
 import { LeaveGameModal } from './LeaveGameModal';
 import { InAppKeyboard } from './InAppKeyboard';
+import { playWin, playWrong, useCountdownAudio } from '../sound';
+import { SoundToggleButton } from './SoundToggleButton';
 
 interface Props {
   riddle: RiddleQuestionPayload;
@@ -65,9 +67,11 @@ export const RiddleGame: React.FC<Props> = ({
         setSolvedPoints(res.points ?? 0);
         setFeedback(null);
         fireRoundWinConfetti();
+        playWin();
       } else {
         setFeedback('Not quite — keep reading the clues!');
         setGuess('');
+        playWrong();
       }
     });
   };
@@ -88,6 +92,12 @@ export const RiddleGame: React.FC<Props> = ({
   const isSolo = players.length <= 1;
   const isEndless = riddle.totalRounds === 0;
   const hasMoreClues = riddle.cluesRevealed < (riddle.totalClues ?? 4);
+
+  useCountdownAudio(
+    secondsLeft,
+    hasTimer && !reveal && solvedPoints === null,
+    riddle.round
+  );
 
   return (
     <div
@@ -147,6 +157,7 @@ export const RiddleGame: React.FC<Props> = ({
           <div className="font-display font-bold text-base text-orange-300">
             {me?.score.toLocaleString() ?? 0}
           </div>
+          <SoundToggleButton />
         </div>
       </div>
 

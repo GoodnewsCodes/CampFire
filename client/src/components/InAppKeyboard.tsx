@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowUp, ChevronDown, Delete, Keyboard, Send } from 'lucide-react';
+import { playClick, playKeyTick } from '../sound';
 
 interface InAppKeyboardProps {
   value: string;
@@ -73,22 +74,26 @@ export const InAppKeyboard: React.FC<InAppKeyboardProps> = ({
 
   const appendChar = (char: string) => {
     if (disabled) return;
+    playKeyTick();
     const out = isShift && !isNumeric ? char.toUpperCase() : char;
     onChange(value + out);
   };
 
   const handleBackspace = () => {
     if (disabled || value.length === 0) return;
+    playKeyTick();
     onChange(value.slice(0, -1));
   };
 
   const handleSpace = () => {
     if (disabled) return;
+    playKeyTick();
     onChange(value + ' ');
   };
 
   const handleSubmit = () => {
     if (disabled || !value.trim()) return;
+    playClick();
     onSubmit();
   };
 
@@ -115,6 +120,7 @@ export const InAppKeyboard: React.FC<InAppKeyboardProps> = ({
 
   return (
     <div
+      data-sound-keyboard="true"
       className="fixed bottom-0 inset-x-0 z-40 bg-zinc-950/95 backdrop-blur-xl border-t-2 border-white/15 px-1.5 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-10px_30px_rgba(0,0,0,0.65)] select-none"
       role="group"
       aria-label="In-app keyboard"

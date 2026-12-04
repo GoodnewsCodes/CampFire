@@ -309,14 +309,7 @@ export const FriendsTab: React.FC<Props> = ({
   const peerMessages = selectedFriend ? (messagesByUser[selectedFriend.id] ?? []) : [];
 
   return (
-    <motion.div
-      key="tab-friends"
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -8 }}
-      transition={{ duration: 0.2 }}
-      className="space-y-5"
-    >
+    <div className="space-y-5">
       {/* Header */}
       <div className="pt-1 flex items-center justify-between">
         <div>
@@ -800,6 +793,6 @@ export const FriendsTab: React.FC<Props> = ({
           </motion.div>
         )}
       </AnimatePresence>
-    </motion.div>
+    </div>
   );
 };

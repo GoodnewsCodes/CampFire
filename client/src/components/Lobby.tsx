@@ -1,8 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Copy, Check, Play, ArrowLeft, Crown, Zap, HelpCircle, MessageSquareQuote, Smile, Paintbrush } from 'lucide-react';
 import { GameType, RoomState } from '../types';
 import { PlayerAvatar } from './PlayerAvatar';
+import { playJoin } from '../sound';
+import { SoundToggleButton } from './SoundToggleButton';
 
 interface ReactionBubble {
   id: string;
@@ -33,6 +35,10 @@ export const Lobby: React.FC<Props> = ({
 }) => {
   const [copied, setCopied] = useState(false);
   const isHost = room.hostUserId === currentUserId;
+
+  useEffect(() => {
+    playJoin();
+  }, []);
 
   const copyCode = () => {
     navigator.clipboard.writeText(room.code);
@@ -70,14 +76,17 @@ export const Lobby: React.FC<Props> = ({
           Leave Room
         </button>
 
-        <button
-          onClick={copyCode}
-          className="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-2xl bg-orange-400 text-zinc-950 font-extrabold shadow-lg hover:brightness-110 transition cursor-pointer"
-        >
-          <span className="text-xs uppercase tracking-wider opacity-80">Room Code</span>
-          <span className="font-mono text-xl tracking-widest">{room.code}</span>
-          {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={copyCode}
+            className="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-2xl bg-orange-400 text-zinc-950 font-extrabold shadow-lg hover:brightness-110 transition cursor-pointer"
+          >
+            <span className="text-xs uppercase tracking-wider opacity-80">Room Code</span>
+            <span className="font-mono text-xl tracking-widest">{room.code}</span>
+            {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+          </button>
+          <SoundToggleButton className="p-2.5 rounded-2xl" />
+        </div>
       </div>
 
       {/* Main Lobby Card */}

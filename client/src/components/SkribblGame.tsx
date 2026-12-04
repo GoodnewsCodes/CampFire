@@ -23,6 +23,8 @@ import { GameBackgroundParticles } from './GameIllustrations';
 import { fireRoundWinConfetti } from '../confetti';
 import { LeaveGameModal } from './LeaveGameModal';
 import { InAppKeyboard } from './InAppKeyboard';
+import { playWin, useCountdownAudio } from '../sound';
+import { SoundToggleButton } from './SoundToggleButton';
 
 interface Props {
   state: SkribblStatePayload;
@@ -112,6 +114,7 @@ export const SkribblGame: React.FC<Props> = ({
   useEffect(() => {
     if (alreadyGuessed && !isDrawer && !reveal) {
       fireRoundWinConfetti();
+      playWin();
     }
   }, [alreadyGuessed, isDrawer, reveal]);
 
@@ -220,6 +223,12 @@ export const SkribblGame: React.FC<Props> = ({
   const progressPct = Math.max(0, Math.min(100, (timeLeftMs / state.durationMs) * 100));
   const secondsLeft = Math.ceil(timeLeftMs / 1000);
 
+  useCountdownAudio(
+    secondsLeft,
+    state.phase === 'drawing' && !reveal,
+    `${state.round}-${state.phase}`
+  );
+
   return (
     <div
       className={`relative max-w-5xl mx-auto px-4 py-5 space-y-4 ${
@@ -291,6 +300,7 @@ export const SkribblGame: React.FC<Props> = ({
           <div className="font-display font-bold text-lg text-orange-300">
             {me?.score.toLocaleString() ?? 0} pts
           </div>
+          <SoundToggleButton />
         </div>
       </div>
 

@@ -20,6 +20,8 @@ import {
 import { GameBackgroundParticles } from './GameIllustrations';
 import { fireRoundWinConfetti } from '../confetti';
 import { LeaveGameModal } from './LeaveGameModal';
+import { playPowerUp, playWin, playWrong, useCountdownAudio } from '../sound';
+import { SoundToggleButton } from './SoundToggleButton';
 
 interface Props {
   question: TriviaQuestionPayload;
@@ -79,8 +81,12 @@ export const TriviaGame: React.FC<Props> = ({
   }, [question.round, question.durationMs]);
 
   useEffect(() => {
-    if (reveal && me?.lastRoundCorrect) {
+    if (!reveal) return;
+    if (me?.lastRoundCorrect) {
       fireRoundWinConfetti();
+      playWin();
+    } else {
+      playWrong();
     }
   }, [reveal, me?.lastRoundCorrect]);
 
@@ -94,6 +100,7 @@ export const TriviaGame: React.FC<Props> = ({
     if (reveal || selectedIndex !== null || !me?.powerUps[type]) return;
     onUsePowerUp(type, (res) => {
       if (!res.ok) return;
+      playPowerUp();
       if (type === 'fifty_fifty' && res.eliminatedIndices) {
         setEliminated(res.eliminatedIndices);
       } else if (type === 'double_points') {
@@ -107,6 +114,12 @@ export const TriviaGame: React.FC<Props> = ({
   const progressPct = Math.max(0, Math.min(100, (timeLeftMs / question.durationMs) * 100));
   const secondsLeft = Math.ceil(timeLeftMs / 1000);
   const streakMultiplier = me ? 1 + Math.min(me.inGameStreak, 4) * 0.25 : 1;
+
+  useCountdownAudio(
+    secondsLeft,
+    !reveal && !freezeActive && selectedIndex === null,
+    question.round
+  );
 
   return (
     <div className="relative min-h-screen w-full max-w-xl mx-auto px-4 py-5 space-y-4 text-white select-none">
@@ -164,6 +177,7 @@ export const TriviaGame: React.FC<Props> = ({
           <div className="font-display font-bold text-base text-orange-300">
             {me?.score.toLocaleString() ?? 0}
           </div>
+          <SoundToggleButton />
         </div>
       </div>
 

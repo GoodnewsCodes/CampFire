@@ -30,6 +30,7 @@ import { TextPromptGame } from './components/TextPromptGame';
 import { SkribblGame } from './components/SkribblGame';
 import { Podium } from './components/Podium';
 import { InstallPromptModal } from './components/InstallPromptModal';
+import { initGlobalClickSound, playClue, playReaction } from './sound';
 
 export function App() {
   const [user, setUser] = useState<UserProfile | null>(null);
@@ -85,6 +86,7 @@ export function App() {
 
   useEffect(() => {
     void wakeBackend();
+    return initGlobalClickSound();
   }, []);
 
   useEffect(() => {
@@ -140,6 +142,7 @@ export function App() {
     };
 
     const onReaction = (bubble: { id: string; nickname: string; emoji: string }) => {
+      playReaction();
       setReactions((prev) => [...prev.slice(-6), bubble]);
       setTimeout(() => {
         setReactions((prev) => prev.filter((b) => b.id !== bubble.id));
@@ -162,6 +165,7 @@ export function App() {
     };
 
     const onRiddleClue = (payload: { clues: string[]; cluesRevealed: number }) => {
+      playClue();
       setRiddleQ((prev) =>
         prev ? { ...prev, clues: payload.clues, cluesRevealed: payload.cluesRevealed } : prev
       );
@@ -213,6 +217,7 @@ export function App() {
     };
 
     const onSkribblHint = (payload: { maskedWord: string }) => {
+      playClue();
       setSkribblState((prev) => (prev ? { ...prev, maskedWord: payload.maskedWord } : prev));
     };
 
@@ -373,7 +378,7 @@ export function App() {
   if (booting) {
     return (
       <div className="min-h-screen flex items-center justify-center text-orange-300 font-display text-2xl">
-        Loading Truth Tribe Games...
+        Loading Games...
       </div>
     );
   }

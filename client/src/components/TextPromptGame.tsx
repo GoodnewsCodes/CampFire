@@ -6,6 +6,8 @@ import { GameBackgroundParticles } from './GameIllustrations';
 import { fireRoundWinConfetti } from '../confetti';
 import { LeaveGameModal } from './LeaveGameModal';
 import { InAppKeyboard } from './InAppKeyboard';
+import { playWin, playWrong, useCountdownAudio } from '../sound';
+import { SoundToggleButton } from './SoundToggleButton';
 
 interface Props {
   prompt: PromptQuestionPayload;
@@ -58,9 +60,11 @@ export const TextPromptGame: React.FC<Props> = ({
         setSolvedPoints(res.points ?? 0);
         setFeedback(null);
         fireRoundWinConfetti();
+        playWin();
       } else {
         setFeedback('Not quite — check your spelling or try again!');
         setGuess('');
+        playWrong();
       }
     });
   };
@@ -75,6 +79,8 @@ export const TextPromptGame: React.FC<Props> = ({
   const progressPct = Math.max(0, Math.min(100, (timeLeftMs / prompt.durationMs) * 100));
   const secondsLeft = Math.ceil(timeLeftMs / 1000);
   const isSolo = players.length <= 1;
+
+  useCountdownAudio(secondsLeft, !reveal && solvedPoints === null, prompt.round);
 
   return (
     <div
@@ -134,6 +140,7 @@ export const TextPromptGame: React.FC<Props> = ({
           <div className="font-display font-bold text-base text-orange-300">
             {me?.score.toLocaleString() ?? 0}
           </div>
+          <SoundToggleButton />
         </div>
       </div>
 
